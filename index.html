@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balance-Sea — Konsorsium Pelayaran Nusantara Bahari</title>
+  <style>
+    :root {
+      --bg-canvas: #F1F6FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F7FAFD;
+      --border-soft: #D6E4F0;
+      --border-strong: #BCD2E5;
+      --navy: #0B4F71;
+      --navy-dark: #073952;
+      --sky-soft: #E5F3FA;
+      --orange: #F97316;
+      --orange-dark: #EA580C;
+      --orange-soft: #FFF4EB;
+      --amber: #D97706;
+      --amber-soft: #FEF7E6;
+      --teal: #0F766E;
+      --teal-soft: #E6F6F4;
+      --purple: #6D28D9;
+      --purple-soft: #F3EEFE;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --text-primary: #132638;
+      --text-secondary: #486075;
+      --text-muted: #748A9E;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --shadow-card: 0 3px 10px rgba(11, 79, 113, 0.05);
+      --shadow-cta: 0 4px 12px rgba(249, 115, 22, 0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(2deg); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.84); }
+      65% { opacity: 1; transform: translateY(-3px) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes wobbleIcon {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.1); }
+      50% { transform: rotate(11deg) scale(1.12); }
+      75% { transform: rotate(-7deg) scale(1.06); }
+    }
+
+    @keyframes thankFloat {
+      0% { opacity: 0; transform: translate(-50%, -32%) scale(0.75) rotate(-3deg); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(1deg); }
+      32% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      82% { opacity: 1; transform: translate(-50%, -54%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -68%) scale(0.92) rotate(2deg); }
+    }
+
+    .topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-soft);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(19, 38, 56, 0.04);
+    }
+    .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 13px 22px 0; }
+    .brand-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 11px; }
+    .brand-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge {
+      background: linear-gradient(135deg, #F97316 0%, #F59E0B 100%);
+      color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+      padding: 5px 11px; border-radius: 8px; text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.24);
+    }
+    .brand-title { margin: 0; font-size: 19px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-sub { font-size: 12.2px; font-weight: 600; color: var(--text-secondary); }
+    .brand-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill-promo {
+      background-color: var(--amber-soft); color: #B45309; border: 1px solid #FDE68A;
+      font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+    }
+
+    .nav-tabs { display: flex; align-items: center; gap: 3px; overflow-x: auto; border-top: 1px solid #EDF3F8; padding-top: 4px; }
+    .nav-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: none; border-bottom: 3px solid transparent;
+      color: var(--text-secondary); font-family: inherit; font-size: 12.2px; font-weight: 600;
+      padding: 10px 11px; white-space: nowrap; cursor: pointer;
+    }
+    .nav-tab:hover { color: var(--navy); background-color: var(--bg-subtle); border-radius: 8px 8px 0 0; }
+    .nav-tab.active { color: var(--orange-dark); border-bottom-color: var(--orange); font-weight: 800; }
+    .tab-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 19px; height: 19px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      background-color: #E2EDF5; color: var(--text-secondary);
+    }
+    .nav-tab.active .tab-num { background-color: var(--orange); color: #FFFFFF; }
+    .tab-counter {
+      background-color: var(--orange-soft); color: var(--orange-dark); border: 1px solid #FDBA74;
+      font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+    }
+
+    .container { max-width: 1400px; margin: 0 auto; padding: 22px 22px 54px; display: flex; flex-direction: column; gap: 20px; }
+    .tab-panel { display: none; flex-direction: column; gap: 20px; }
+    .tab-panel.active { display: flex; }
+
+    .balancesea-explainer {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F4FAFF 55%, #FFF8F1 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .explainer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .explainer-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .cute-icon-chip {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #FFF2E6 0%, #E0F2FE 100%);
+      border: 1.5px solid #FDBA74;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: floatIcon 3.2s ease-in-out infinite;
+    }
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-pill:hover {
+      border-color: var(--orange);
+      color: var(--orange-dark);
+      background: var(--orange-soft);
+    }
+    .mode-pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(11, 79, 113, 0.2);
+    }
+    .explainer-stage {
+      animation: popIn 0.24s ease;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #E2EEF7;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+    .explainer-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .mini-feature {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .mini-feature strong { display: block; font-size: 12.5px; color: var(--navy); }
+    .mini-feature span { font-size: 11.8px; color: var(--text-secondary); }
+
+    .hero-banner {
+      background: linear-gradient(125deg, #0B4F71 0%, #126E96 62%, #1E88B5 100%);
+      color: #FFFFFF; border-radius: var(--radius-lg); padding: 22px 24px;
+      box-shadow: 0 8px 20px rgba(11, 79, 113, 0.15); position: relative; overflow: visible;
+    }
+    .hero-banner::after {
+      content: ""; position: absolute; right: -40px; top: -40px; width: 190px; height: 190px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(249, 115, 22, 0.28) 0%, rgba(245, 158, 11, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-kicker { display: inline-block; background: rgba(249, 115, 22, 0.92); color: #FFFFFF; padding: 4px 11px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-bottom: 8px; }
+    .hero-title { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+    .hero-desc { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.93); max-width: 980px; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; position: relative; z-index: 5; }
+
+    .hero-pill-btn {
+      appearance: none;
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .hero-pill-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: rgba(255, 255, 255, 0.26);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+    }
+    .hero-pill-btn.promo {
+      background: rgba(254, 243, 199, 0.24);
+      border-color: #FCD34D;
+      color: #FEF3C7;
+    }
+    .hero-pill-btn.active-pill {
+      background: #FFFFFF;
+      color: var(--navy);
+      border-color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(11, 79, 113, 0.28);
+      transform: translateY(-2px);
+    }
+    .hero-pill-btn.promo.active-pill {
+      background: #FFF7ED;
+      color: var(--orange-dark);
+      border-color: #FDBA74;
+    }
+    .wiggle-ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatIcon 2.4s ease-in-out infinite;
+    }
+    .hero-pill-btn:hover .wiggle-ico,
+    .hero-pill-btn.active-pill .wiggle-ico {
+      animation: wobbleIcon 0.55s ease-in-out;
+    }
+
+    .pill-balloon {
+      display: none;
+      margin-top: 12px;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border: 2px solid #FDBA74;
+      border-radius: 22px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 26px rgba(11, 79, 113, 0.22);
+      position: relative;
+      z-index: 6;
+      max-width: 680px;
+      animation: bubblePop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pill-balloon.open {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pill-balloon-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .balloon-badge-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFF4EB 0%, #E0F2FE 100%);
+      border: 1.5px solid #F97316;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: wobbleIcon 1.4s ease-in-out infinite;
+    }
+    .pill-balloon-close {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      width: 26px;
+      height: 26px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pill-balloon-close:hover {
+      background: var(--orange-soft);
+      color: var(--orange-dark);
+      border-color: var(--orange);
+    }
+
+    .invoice-thank-toast {
+      display: none;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 220;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF7ED 55%, #E0F2FE 100%);
+      border: 2.5px solid #F97316;
+      border-radius: 26px;
+      padding: 18px 24px;
+      box-shadow: 0 22px 48px rgba(11, 79, 113, 0.28);
+      max-width: 420px;
+      width: calc(100% - 32px);
+      text-align: center;
+      pointer-events: none;
+    }
+    .invoice-thank-toast.show {
+      display: block;
+      animation: thankFloat 2.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .card { background-color: var(--bg-surface); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow-card); }
+    .card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .card-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--text-primary); }
+    .card-desc { margin: 3px 0 0; font-size: 12.8px; color: var(--text-secondary); }
+
+    .badge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .badge-sea { background-color: var(--sky-soft); color: var(--navy); border: 1px solid #BAE0F5; }
+    .badge-teal { background-color: var(--teal-soft); color: var(--teal); border: 1px solid #B2E5DF; }
+    .badge-orange { background-color: var(--orange-soft); color: var(--orange-dark); border: 1px solid #FDBA74; }
+    .badge-amber { background-color: var(--amber-soft); color: var(--amber); border: 1px solid #FDE68A; }
+    .badge-purple { background-color: var(--purple-soft); color: var(--purple); border: 1px solid #DDD6FE; }
+    .badge-red { background-color: var(--red-soft); color: var(--red); border: 1px solid #FECACA; }
+    .badge-neutral { background-color: #EDF3F8; color: var(--text-secondary); }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preset-btn {
+      background-color: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-primary);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--orange); background-color: var(--orange-soft); color: var(--orange-dark); }
+    .preset-btn.active { background-color: var(--navy); border-color: var(--navy); color: #FFFFFF; font-weight: 700; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .kpi-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .kpi-card {
+      background-color: var(--bg-surface); border: 1px solid var(--border-soft); border-top: 3px solid var(--navy);
+      border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-card.accent-orange { border-top-color: var(--orange); }
+    .kpi-card.accent-amber { border-top-color: #F59E0B; }
+    .kpi-card.accent-teal { border-top-color: var(--teal); }
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .kpi-value { font-size: 23px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; line-height: 1.2; }
+    .kpi-value.orange { color: var(--orange-dark); }
+    .kpi-meta { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+
+    .grid-2-1 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: stretch; }
+    .grid-1-1 { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 20px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .corridor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .corridor-box { background-color: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 14px; }
+    .corridor-box.inactive { opacity: 0.65; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .form-section-divider {
+      grid-column: 1 / -1;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; position: relative; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-row-3 { display: grid; grid-template-columns: 1.15fr 1.35fr 0.85fr; gap: 10px; margin-top: 12px; }
+    .form-label { font-size: 13px; font-weight: 700; color: var(--text-primary); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .form-input {
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-height: 44px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+    .form-input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14); }
+
+    .cselect { position: relative; width: 100%; }
+    .cselect-btn {
+      width: 100%; min-height: 46px; background-color: var(--bg-surface); border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 10px 40px 10px 13px; font-family: inherit; font-size: 15px; font-weight: 700;
+      color: var(--text-primary); line-height: 1.35; text-align: left; cursor: pointer; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cselect-btn:hover { border-color: var(--navy); }
+    .cselect.open .cselect-btn, .cselect-btn:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16); }
+    .cselect-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cselect-arrow { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-primary); pointer-events: none; transition: transform 0.18s ease; }
+    .cselect.open .cselect-arrow { transform: translateY(-50%) rotate(180deg); color: var(--orange-dark); }
+    .cselect-menu {
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 5px); background-color: #FFFFFF;
+      border: 2px solid var(--navy); border-radius: 10px; box-shadow: 0 14px 32px rgba(11, 79, 113, 0.22);
+      max-height: 300px; overflow-y: auto; z-index: 95; padding: 5px; animation: popIn 0.15s ease;
+    }
+    .cselect.open .cselect-menu { display: block; }
+    .cselect-group { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--navy); background: var(--bg-subtle); padding: 7px 11px; border-radius: 6px; margin: 4px 0 2px; }
+    .cselect-opt {
+      width: 100%; background: transparent; border: none; border-radius: 7px; padding: 10px 13px; font-family: inherit;
+      font-size: 15.5px; font-weight: 600; line-height: 1.4; color: var(--text-primary); text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .cselect-opt:hover { background-color: var(--orange-soft); color: var(--orange-dark); }
+    .cselect-opt.selected { background-color: var(--navy); color: #FFFFFF; font-weight: 700; }
+    .cselect-opt.selected:hover { background-color: var(--navy-dark); color: #FFFFFF; }
+
+    .volume-control {
+      display: flex; align-items: center; gap: 10px;
+      background-color: var(--orange-soft); border: 1.5px solid #FDBA74; padding: 8px 12px; border-radius: var(--radius-sm);
+    }
+    .volume-control input[type="number"] { width: 88px; min-height: 40px; font-size: 15px; text-align: center; font-weight: 800; color: var(--orange-dark); }
+    .volume-control input[type="range"] { flex: 1; accent-color: var(--orange); cursor: pointer; height: 22px; }
+
+    .slider-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+    .slider-card { background-color: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 12px 14px; }
+    .slider-card input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; margin-top: 6px; }
+
+    .progress-track { width: 100%; height: 10px; background-color: #E2EDF5; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #0B4F71, #1982B3); border-radius: 999px; transition: width 0.25s ease; }
+
+    .itinerary-box { background-color: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 13px 15px; margin-bottom: 12px; }
+    .stop-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+    .stop-pill { display: inline-flex; align-items: center; background-color: var(--bg-surface); border: 1px solid var(--border-strong); padding: 5px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700; }
+    .stop-pill.hub { border-color: var(--navy); background-color: var(--sky-soft); color: var(--navy); }
+    .stop-pill.p3tp { border-color: #FDBA74; background-color: var(--orange-soft); color: var(--orange-dark); }
+    .stop-arrow { color: var(--orange); font-weight: 800; font-size: 14px; }
+
+    .spec-list { display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; }
+    .spec-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 8px; border-bottom: 1px solid #EDF3F8; }
+    .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .spec-row span:first-child { color: var(--text-secondary); flex: 0 0 42%; }
+    .spec-row strong { text-align: right; flex: 1; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    thead th { background-color: var(--bg-subtle); color: var(--text-secondary); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 11px 12px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
+    tbody td { padding: 11px 12px; border-bottom: 1px solid #EDF3F8; vertical-align: middle; line-height: 1.45; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background-color: #FFFBF5; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+      color: #FFFFFF; border: none; border-radius: var(--radius-sm); padding: 13px 16px;
+      font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; box-shadow: var(--shadow-cta);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn-primary:disabled { background: #CBD5E1; box-shadow: none; cursor: not-allowed; }
+
+    .btn-sm {
+      background-color: var(--orange-soft); border: 1px solid #FDBA74; color: var(--orange-dark);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-sm:hover { background-color: var(--orange); color: #FFFFFF; border-color: var(--orange); }
+    .btn-navy {
+      background-color: var(--sky-soft); border: 1px solid #93C5FD; color: var(--navy);
+    }
+    .btn-navy:hover { background-color: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+
+    .alert-banner { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 12.8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .alert-ok { background-color: var(--teal-soft); border: 1px solid #B2E5DF; color: #0F5E57; }
+    .alert-warn { background-color: var(--amber-soft); border: 1px solid #FDE68A; color: #92400E; }
+    .alert-err { background-color: var(--red-soft); border: 1px solid #FECACA; color: var(--red); }
+
+    .stepper { display: flex; flex-direction: column; margin-top: 10px; }
+    .step-item { display: flex; gap: 12px; padding-bottom: 14px; }
+    .step-item:last-child { padding-bottom: 0; }
+    .step-col { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; }
+    .step-dot { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; border: 2px solid var(--border-strong); background: var(--bg-surface); color: var(--text-muted); }
+    .step-item.done .step-dot { background: var(--teal); border-color: var(--teal); color: #FFF; }
+    .step-item.current .step-dot { background: var(--orange); border-color: var(--orange); color: #FFF; }
+    .step-line { width: 2px; flex: 1; background: var(--border-soft); margin-top: 3px; }
+    .step-item.done .step-line { background: var(--teal); }
+    .step-box { flex: 1; background: var(--bg-subtle); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 9px 12px; }
+    .step-item.current .step-box { background: var(--orange-soft); border-color: #FDBA74; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 38, 56, 0.56);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .invoice-sheet {
+      width: 100%;
+      max-width: 840px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 20px 50px rgba(11, 79, 113, 0.25);
+      padding: 28px 30px;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: popIn 0.2s ease;
+    }
+    .invoice-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+    .invoice-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+    .invoice-box-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .invoice-total-box {
+      background: linear-gradient(120deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 1.5px solid #FDBA74;
+      border-radius: 12px;
+      padding: 15px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .invoice-footer-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 12px;
+    }
+    .sign-line {
+      margin-top: 38px;
+      border-top: 1px solid var(--text-secondary);
+      padding-top: 4px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .invoice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #132638; color: #FFF;
+      padding: 13px 16px; border-radius: 12px; font-size: 12.8px; font-weight: 600;
+      z-index: 100; display: none; align-items: center; gap: 12px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24); border-left: 4px solid var(--orange);
+    }
+    .toast.show { display: flex; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+      body.printing-invoice > *:not(#invoiceModal) {
+        display: none !important;
+      }
+      #invoiceModal.open {
+        display: block !important;
+        position: static !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      .invoice-sheet {
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        animation: none !important;
+      }
+      .no-print, .invoice-thank-toast { display: none !important; }
+    }
+
+    @media (max-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2-1, .grid-1-1, .grid-3, .corridor-grid, .slider-grid, .explainer-cards, .invoice-footer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid, .kpi-grid.cols-2, .form-grid, .form-row-3, .invoice-meta-grid, .invoice-head { grid-template-columns: 1fr; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-left">
+          <span class="brand-badge">KPNB LNC 2027</span>
+          <h1 class="brand-title">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" style="flex-shrink:0;">
+              <circle cx="14" cy="14" r="13" fill="#FFF4EB" stroke="#F97316" stroke-width="2"/>
+              <path d="M7 16.5L9.5 12.5H18.5L21 16.5" stroke="#0B4F71" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5.5 19.5C8 21 10.5 21 14 19.5C17.5 18 20 18 22.5 19.5" stroke="#F97316" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="14" cy="9.5" r="2" fill="#F97316"/>
+            </svg>
+            Balance-Sea
+            <span class="brand-sub">• Konsorsium Pelayaran Nusantara Bahari</span>
+          </h1>
+        </div>
+        <div class="brand-right">
+          <span class="pill-promo">Diskon Muatan Balik 40% • Rute R1–R4</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-tab="tab-sim" onclick="playPriwing('tap'); switchTab('tab-sim')">
+          <span class="tab-num">1</span> Simulasi Armada &amp; Koridor
+        </button>
+        <button type="button" class="nav-tab" data-tab="tab-network" onclick="playPriwing('tap'); switchTab('tab-network')">
+          <span class="tab-num">2</span> Peta Jaringan &amp; Profil Pelabuhan
+        </button>
+        <button type="button" class="nav-tab" data-tab="tab-booking" onclick="playPriwing('tap'); switchTab('tab-booking')">
+          <span class="tab-num">3</span> Pemesanan Kargo Antarpulau
+        </button>
+        <button type="button" class="nav-tab" data-tab="tab-fleet" onclick="playPriwing('tap'); switchTab('tab-fleet')">
+          <span class="tab-num">4</span> Spesifikasi Armada &amp; Jadwal Koridor
+        </button>
+        <button type="button" class="nav-tab" data-tab="tab-tracking" onclick="playPriwing('tap'); switchTab('tab-tracking')">
+          <span class="tab-num">5</span> Lacak Pesanan (Cek Resi)
+          <span class="tab-counter" id="navBookingBadge">2</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="tab-tariff" onclick="playPriwing('tap'); switchTab('tab-tariff')">
+          <span class="tab-num">6</span> Matriks Tarif &amp; Jarak (Tabel D.4)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="balancesea-explainer" aria-label="Penjelasan Balance-Sea">
+      <div class="explainer-top">
+        <div class="explainer-brand">
+          <div class="cute-icon-chip" id="balanceseaMascotIcon"></div>
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:15px; color:var(--navy);">Kenalan Cepat sama Balance-Sea</strong>
+              <span class="badge badge-orange">Sistem Layanan KPNB</span>
+            </div>
+            <div style="font-size:12.2px; color:var(--text-secondary);">Klik mode di sebelah kanan untuk melihat ringkasan layanan dan aturan operasional Balance-Sea.</div>
+          </div>
+        </div>
+        <div class="mode-pills">
+          <button type="button" class="mode-pill active" data-bmode="about" onclick="playPriwing('priwing'); setBalanceSeaMode('about')">
+            <span>✨</span> Balance-Sea Itu Apa?
+          </button>
+          <button type="button" class="mode-pill" data-bmode="usage" onclick="playPriwing('priwing'); setBalanceSeaMode('usage')">
+            <span>🎯</span> Buat Apa Dipakai?
+          </button>
+          <button type="button" class="mode-pill" data-bmode="howto" onclick="playPriwing('priwing'); setBalanceSeaMode('howto')">
+            <span>🧭</span> Cara Pakainya Gimana?
+          </button>
+          <button type="button" class="mode-pill" data-bmode="rules" onclick="playPriwing('priwing'); setBalanceSeaMode('rules')">
+            <span>⚖️</span> Aturan Main KPNB
+          </button>
+        </div>
+      </div>
+      <div class="explainer-stage" id="balanceseaExplainerStage"></div>
+    </section>
+
+    <section id="tab-sim" class="tab-panel active">
+      <div class="hero-banner">
+        <div class="hero-kicker">KONSORSIUM PELAYARAN NUSANTARA BAHARI • BALANCE-SEA</div>
+        <h2 class="hero-title">Optimasi Keseimbangan Muatan Berangkat–Pulang &amp; Alokasi Armada R1–R4</h2>
+        <p class="hero-desc">
+          Sistem layanan pelayaran pendulum <strong>Balance-Sea</strong> milik Konsorsium Pelayaran Nusantara Bahari pada koridor R1–R4 (9 pelabuhan) untuk menyeimbangkan arus muatan pergi dan balik (<em>backhaul</em>), mengoptimalkan keterisian slot kapal, menurunkan emisi karbon, serta menjaga standar layanan wilayah 3TP (&ge; 95%).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Preset Skenario Uji Coba</h3>
+            <p class="card-desc">Pilih skenario cepat atau sesuaikan slider permintaan dan backhaul di bawah.</p>
+          </div>
+          <span class="badge badge-orange" id="activePresetBadge">Aktif: Optimal Seimbang</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn active" data-preset="optimal" onclick="playPriwing('priwing'); applyPreset('optimal')">Optimal Seimbang</button>
+          <button type="button" class="preset-btn" data-preset="low" onclick="playPriwing('priwing'); applyPreset('low')">Permintaan Rendah (85%)</button>
+          <button type="button" class="preset-btn" data-preset="peak" onclick="playPriwing('priwing'); applyPreset('peak')">Permintaan Puncak (115%)</button>
+          <button type="button" class="preset-btn" data-preset="backhaul" onclick="playPriwing('priwing'); applyPreset('backhaul')">Lonjakan Backhaul (+40%)</button>
+          <button type="button" class="preset-btn" data-preset="eco" onclick="playPriwing('priwing'); applyPreset('eco')">Eco Slow-Steaming</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid cols-2">
+        <div class="kpi-card accent-amber">
+          <div>
+            <div class="kpi-label">Utilisasi Slot Berisi Rata-Rata (Target KPI ≥ 38%)</div>
+            <div class="kpi-value" id="kpiAvgUtil">0,0%</div>
+          </div>
+          <div class="kpi-meta">
+            <span id="kpiTotalTeu">0 TEU / tahun (TEU-nm tertimbang)</span>
+            <span class="badge badge-teal" id="kpiSla3tpBadge">3TP Terpenuhi ≥ 95%</span>
+          </div>
+        </div>
+        <div class="kpi-card accent-teal">
+          <div>
+            <div class="kpi-label">Total Emisi CO<sub>2</sub> Operasional Tahunan (Target ≤ 42.200 ton)</div>
+            <div class="kpi-value" id="kpiEmissions">0 ton</div>
+          </div>
+          <div class="kpi-meta">
+            <span id="kpiFuelTons">0 ton BBM / tahun</span>
+            <span class="badge badge-neutral">Faktor 3,114 t CO₂/t BBM</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="alertsBox"></div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Visualisasi Koridor Pendulum &amp; Utilisasi Slot (R1–R4)</h3>
+              <p class="card-desc">Keterisian slot tiap koridor pada siklus 52 minggu (selaras dengan rincian kinerja di bawah).</p>
+            </div>
+          </div>
+          <div id="corridorVisualList"></div>
+          <div style="margin-top:14px; background:var(--bg-subtle); border:1px solid var(--border-soft); border-radius:10px; padding:12px;">
+            <svg id="utilBarSvg" viewBox="0 0 640 160" style="width:100%; height:auto; display:block;"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">BALANCE-SEA METRIK</h3>
+              <p class="card-desc">Keseimbangan muatan pergi–pulang dan keterisian slot rata-rata R1–R4.</p>
+            </div>
+            <span class="badge badge-orange" id="balanceScoreBadge">Skor 0/100</span>
+          </div>
+          <div id="balanceGauges"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Panel Kontrol Parameter &amp; Alokasi Armada Koridor (R1–R4)</h3>
+            <p class="card-desc">Atur tingkat permintaan kargo, pertumbuhan backhaul, serta tipe kapal, kecepatan, dan frekuensi per koridor.</p>
+          </div>
+        </div>
+        <div class="slider-grid">
+          <div class="slider-card">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+              <span>Tingkat Permintaan Kargo (Skenario Dasar 828 TEU/mgg)</span>
+              <span style="color:var(--orange-dark);" id="lblDemandVal">100%</span>
+            </div>
+            <input type="range" id="sldDemand" min="85" max="115" step="5" value="100" oninput="onSliderChange()" />
+          </div>
+          <div class="slider-card">
+            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+              <span>Pertumbuhan Muatan Backhaul (Arah Balik ke Barat)</span>
+              <span style="color:var(--orange-dark);" id="lblBackhaulVal">+25%</span>
+            </div>
+            <input type="range" id="sldBackhaul" min="0" max="60" step="5" value="25" oninput="onSliderChange()" />
+          </div>
+        </div>
+        <div class="corridor-grid" id="corridorControlsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Rincian Kinerja Operasional per Koridor (R1–R4)</h3>
+            <p class="card-desc">Siklus 52 minggu berdasarkan Tabel D.5a, Tabel D.6, dan batas waktu tempuh 1 arah &le; 14,5 hari.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Koridor &amp; Lintasan</th>
+                <th>Armada</th>
+                <th>Kecepatan</th>
+                <th>Frekuensi</th>
+                <th>Transit 1 Arah</th>
+                <th class="text-right">Utilisasi Slot</th>
+                <th class="text-right">Konsumsi BBM / Thn</th>
+                <th class="text-right">Emisi CO₂ / Thn</th>
+              </tr>
+            </thead>
+            <tbody id="corridorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-network" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Peta Skematik Jaringan Layanan Aktif R1–R4 (9 Pelabuhan)</h2>
+            <p class="card-desc">Klik tombol koridor untuk menyorot jalur &amp; melihat info rute, atau klik simpul pelabuhan untuk profil Tabel D.1.</p>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn active" data-mapfilter="ALL" onclick="playPriwing('priwing'); filterMapRoute('ALL')">Semua Rute (R1–R4)</button>
+            <button type="button" class="preset-btn" data-mapfilter="R1" onclick="playPriwing('priwing'); filterMapRoute('R1')">R1 Utama Timur</button>
+            <button type="button" class="preset-btn" data-mapfilter="R2" onclick="playPriwing('priwing'); filterMapRoute('R2')">R2 Barat–Tengah</button>
+            <button type="button" class="preset-btn" data-mapfilter="R3" onclick="playPriwing('priwing'); filterMapRoute('R3')">R3 Pengumpan NT</button>
+            <button type="button" class="preset-btn" data-mapfilter="R4" onclick="playPriwing('priwing'); filterMapRoute('R4')">R4 Sul-Mal (TRB)</button>
+          </div>
+        </div>
+
+        <div class="itinerary-box" id="selectedRouteInfoBox" style="background:linear-gradient(120deg,#F7FAFD 0%,#EEF7FC 100%); border-color:#BCE0F5; margin-bottom:16px;"></div>
+
+        <div class="grid-2-1">
+          <div style="background:var(--bg-subtle); border:1px solid var(--border-soft); border-radius:10px; padding:12px; overflow-x:auto;">
+            <svg viewBox="0 0 860 265" style="width:100%; height:auto; min-width:640px; display:block;">
+              <line x1="50" y1="138" x2="810" y2="138" stroke="#BCD2E5" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <path id="map-line-R1" d="M 75 138 L 200 138 L 350 138 L 535 138 L 665 138 L 790 138" fill="none" stroke="#0B4F71" stroke-width="6" stroke-linecap="round" style="transition:opacity 0.2s ease;"/>
+              <path id="map-line-R2" d="M 75 123 L 200 123 L 350 123" fill="none" stroke="#0F766E" stroke-width="4.5" stroke-linecap="round" style="transition:opacity 0.2s ease;"/>
+              <path id="map-line-R3" d="M 200 138 L 290 210 L 435 210" fill="none" stroke="#F97316" stroke-width="4.5" stroke-dasharray="7 4" stroke-linecap="round" style="transition:opacity 0.2s ease;"/>
+              <path id="map-line-R4" d="M 350 138 L 442 56 L 535 138" fill="none" stroke="#6D28D9" stroke-width="4.5" stroke-dasharray="7 4" stroke-linecap="round" style="transition:opacity 0.2s ease;"/>
+              <text x="137" y="110" font-size="10.5" fill="#486075" text-anchor="middle" font-weight="700">435 nm</text>
+              <text x="275" y="110" font-size="10.5" fill="#486075" text-anchor="middle" font-weight="700">470 nm</text>
+              <text x="442" y="156" font-size="10.5" fill="#486075" text-anchor="middle" font-weight="700">665 nm</text>
+              <text x="600" y="125" font-size="10.5" fill="#486075" text-anchor="middle" font-weight="700">280 nm</text>
+              <text x="728" y="125" font-size="10.5" fill="#486075" text-anchor="middle" font-weight="700">585 nm</text>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('TKU')" transform="translate(75,138)"><circle r="20" fill="#132638" stroke="#FFF" stroke-width="3"/><text y="4" font-size="11" font-weight="800" fill="#FFF" text-anchor="middle">TKU</text><text y="35" font-size="11" font-weight="700" fill="#132638" text-anchor="middle">Pusat Barat</text></g>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('TSM')" transform="translate(200,138)"><circle r="20" fill="#132638" stroke="#FFF" stroke-width="3"/><text y="4" font-size="11" font-weight="800" fill="#FFF" text-anchor="middle">TSM</text><text y="35" font-size="11" font-weight="700" fill="#132638" text-anchor="middle">Hub (110)</text></g>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('BNR')" transform="translate(350,138)"><circle r="22" fill="#0B4F71" stroke="#FFF" stroke-width="3"/><text y="4" font-size="11.5" font-weight="800" fill="#FFF" text-anchor="middle">BNR</text><text y="37" font-size="11" font-weight="800" fill="#073952" text-anchor="middle">Sub-Hub (140)</text></g>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('TRB')" transform="translate(442,56)"><circle r="19" fill="#6D28D9" stroke="#FFF" stroke-width="3"/><text y="4" font-size="10.5" font-weight="800" fill="#FFF" text-anchor="middle">TRB</text><text y="-25" font-size="10.5" font-weight="700" fill="#6D28D9" text-anchor="middle">Alur Dangkal (Non-L)</text></g>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('KRT')" transform="translate(535,138)"><circle r="20" fill="#486075" stroke="#FFF" stroke-width="3"/><text y="4" font-size="11" font-weight="800" fill="#FFF" text-anchor="middle">KRT</text><text y="35" font-size="11" font-weight="700" fill="#486075" text-anchor="middle">Regional (70)</text></g>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('TMT')" transform="translate(665,138)"><circle r="20" fill="#F97316" stroke="#FFF" stroke-width="3"/><text y="4" font-size="11" font-weight="800" fill="#FFF" text-anchor="middle">TMT</text><text y="35" font-size="11" font-weight="800" fill="#EA580C" text-anchor="middle">Prioritas 3TP</text></g>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('SRD')" transform="translate(790,138)"><circle r="20" fill="#F97316" stroke="#FFF" stroke-width="3"/><text y="4" font-size="11" font-weight="800" fill="#FFF" text-anchor="middle">SRD</text><text y="35" font-size="11" font-weight="800" fill="#EA580C" text-anchor="middle">Prioritas 3TP</text></g>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('PGD')" transform="translate(290,210)"><circle r="19" fill="#F59E0B" stroke="#FFF" stroke-width="3"/><text y="4" font-size="10.5" font-weight="800" fill="#FFF" text-anchor="middle">PGD</text><text y="31" font-size="10.5" font-weight="800" fill="#B45309" text-anchor="middle">Prioritas 3TP</text></g>
+              <g style="cursor:pointer" onclick="playPriwing('priwing'); inspectPort('LSJ')" transform="translate(435,210)"><circle r="19" fill="#486075" stroke="#FFF" stroke-width="3"/><text y="4" font-size="10.5" font-weight="800" fill="#FFF" text-anchor="middle">LSJ</text><text y="31" font-size="10.5" font-weight="700" fill="#486075" text-anchor="middle">Cabang Timur</text></g>
+            </svg>
+          </div>
+          <div class="itinerary-box" style="background:#FFF; margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-sea" id="portCardClassBadge">Pusat Tengah (Sub-Hub)</span>
+              <span style="font-size:12px; font-weight:700; color:var(--text-muted);" id="portCardCode">Kode: BNR</span>
+            </div>
+            <h3 style="margin:8px 0 6px; font-size:17px; font-weight:800;" id="portCardName">BNR — Bone Raya</h3>
+            <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-secondary);" id="portCardDesc"></p>
+            <div class="spec-list" id="portCardSpecs"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Data Infrastruktur &amp; Standar Layanan 9 Pelabuhan (Tabel D.1)</h3>
+            <p class="card-desc">Produktivitas bongkar muat, izin transshipment, batas yard, dan frekuensi singgah minimum.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Pelabuhan</th>
+                <th>Kelas</th>
+                <th class="text-center">Status 3TP</th>
+                <th class="text-right">Produktivitas</th>
+                <th class="text-center">Transshipment</th>
+                <th class="text-right">Batas Yard</th>
+                <th class="text-center">Singgah Min.</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tablePortsD1Body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-booking" class="tab-panel">
+      <div class="hero-banner">
+        <div class="hero-kicker">KONSORSIUM PELAYARAN NUSANTARA BAHARI • BALANCE-SEA</div>
+        <h2 class="hero-title">Pemesanan Slot Kontainer Antarpulau (Rute R1–R4)</h2>
+        <p class="hero-desc">
+          Lengkapi identitas perusahaan &amp; penanggung jawab, lalu pilih rute asal–tujuan, kategori muatan kontainer (<em>laden</em>), tipe kapal, kecepatan, frekuensi, dan volume muatan hingga batas efektif <strong>Maks. 237 TEU (95% dari 250 TEU)</strong> sebelum menerbitkan resi booking dan invoice PDF.
+        </p>
+        <div class="hero-pills" id="heroFeaturePills">
+          <button type="button" class="hero-pill-btn" data-hfeat="corridor" onclick="toggleHeroFeatureBalloon('corridor')">
+            <span class="wiggle-ico">🧭</span>
+            <span>Cakupan Eksklusif Koridor R1–R4</span>
+          </button>
+          <button type="button" class="hero-pill-btn" data-hfeat="scheduled" onclick="toggleHeroFeatureBalloon('scheduled')">
+            <span class="wiggle-ico">🚢</span>
+            <span>100% Angkutan Laut Terjadwal</span>
+          </button>
+          <button type="button" class="hero-pill-btn promo" data-hfeat="backhaul40" onclick="toggleHeroFeatureBalloon('backhaul40')">
+            <span class="wiggle-ico">🎁</span>
+            <span>Insentif Diskon Arah Balik 40%</span>
+          </button>
+          <button type="button" class="hero-pill-btn" data-hfeat="priority3tp" onclick="toggleHeroFeatureBalloon('priority3tp')">
+            <span class="wiggle-ico">🏝️</span>
+            <span>Jaminan Prioritas 3TP (PGD, TMT, SRD ≥ 95%)</span>
+          </button>
+        </div>
+        <div class="pill-balloon" id="heroFeatureBalloon" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card accent-orange">
+          <div>
+            <div class="kpi-label">Total Tarif Angkutan</div>
+            <div class="kpi-value orange" id="bkKpiCost">Rp 2.370,00 jt</div>
+          </div>
+          <div class="kpi-meta">
+            <span id="bkKpiUnit">Tarif: Rp 10,00 jt / TEU</span>
+            <span class="badge badge-sea" id="bkKpiDir">Arah Pergi (Timur)</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Total Waktu Tempuh (Berlayar + Sandar)</div>
+            <div class="kpi-value" id="bkKpiTime">5,48 hari</div>
+          </div>
+          <div class="kpi-meta">
+            <span id="bkKpiTimeSub">131,4 jam</span>
+            <span class="badge badge-teal" id="bkKpiSla">Aman ≤ 14,5 hr</span>
+          </div>
+        </div>
+        <div class="kpi-card accent-amber">
+          <div>
+            <div class="kpi-label">Total Jarak Pelayaran</div>
+            <div class="kpi-value" id="bkKpiDist">905 nm</div>
+          </div>
+          <div class="kpi-meta">
+            <span id="bkKpiKm">1.676,1 km laut</span>
+            <span class="badge badge-neutral" id="bkKpiLegs">2 Ruas Pelayaran</span>
+          </div>
+        </div>
+        <div class="kpi-card accent-teal">
+          <div>
+            <div class="kpi-label">Alokasi Jejak Emisi CO<sub>2</sub> Muatan</div>
+            <div class="kpi-value" id="bkKpiCo2">74.697 kg CO₂</div>
+          </div>
+          <div class="kpi-meta">
+            <span id="bkKpiInt">0,194 kg CO₂ / TEU-km</span>
+            <span class="badge badge-teal">Faktor 3,114 t/t BBM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-1-1">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Formulir Pemesanan Slot Kontainer Anda</h3>
+              <p class="card-desc">Isi identitas pemesan &amp; penanggung jawab (PIC), lalu pilih rute, armada, dan volume muatan.</p>
+            </div>
+            <button type="button" class="btn-sm" onclick="playPriwing('priwing'); resetBookingSim()">Reset Default</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-section-divider">
+              <span>1. Data Pemesan &amp; Penanggung Jawab (PIC)</span>
+              <span class="badge badge-sea">Tercetak di Invoice</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inpShipperName"><span>Nama Perusahaan / Pemesan</span></label>
+              <input type="text" id="inpShipperName" class="form-input" value="PT Nusantara Logistik Mandiri" placeholder="Contoh: PT Samudra Bahari Jaya" oninput="runBookingSim()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inpPicName"><span>Nama Penanggung Jawab (PIC)</span></label>
+              <input type="text" id="inpPicName" class="form-input" value="Triana Amanda" placeholder="Nama lengkap penanggung jawab..." oninput="runBookingSim()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inpPicRole"><span>Jabatan / Bagian Penanggung Jawab</span></label>
+              <input type="text" id="inpPicRole" class="form-input" value="Supply Chain &amp; Cargo Manager" placeholder="Contoh: Kepala Logistik / Direktur" oninput="runBookingSim()" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inpPicContact"><span>Kontak / Email Penanggung Jawab</span></label>
+              <input type="text" id="inpPicContact" class="form-input" value="triana.amanda@nusantaralogistik.co.id" placeholder="Email atau no. telepon PIC..." oninput="runBookingSim()" />
+            </div>
+
+            <div class="form-section-divider">
+              <span>2. Rute, Kargo &amp; Spesifikasi Armada</span>
+              <span class="badge badge-orange">Tabel D.4 &amp; D.5a</span>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label"><span>Kategori Muatan Kontainer (Laden)</span></label>
+              <div id="cs_commodity"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <span>Pelabuhan Asal (Muat)</span>
+                <span class="badge badge-neutral" id="badgeOrigCls">Pusat Barat</span>
+              </label>
+              <div id="cs_origin"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <span>Pelabuhan Tujuan (Bongkar)</span>
+                <span class="badge badge-neutral" id="badgeDestCls">Sub-Hub Tengah</span>
+              </label>
+              <div id="cs_dest"></div>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">
+                <span>Pilihan Jalur / Koridor Layanan (R1–R4)</span>
+                <span class="badge badge-teal" id="badgeRouteMode">Rute Langsung</span>
+              </label>
+              <div id="cs_routeOpt"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Pilihan Tipe Kapal (Tabel D.5a)</span></label>
+              <div id="cs_vesselType"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Pilihan Kecepatan Operasi (Tabel D.5a)</span></label>
+              <div id="cs_vesselSpeed"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"><span>Frekuensi Keberangkatan Koridor</span></label>
+              <div id="cs_freq"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inpVol">
+                <span>Volume Muatan (TEU)</span>
+                <span style="color:var(--orange-dark); font-weight:800;" id="lblVolCap">Maks. 237 TEU (95% dari 250 TEU)</span>
+              </label>
+              <div class="volume-control">
+                <input type="number" id="inpVol" class="form-input" min="1" max="237" value="237" oninput="syncVolFromInput()" />
+                <input type="range" id="rngVol" min="1" max="237" value="237" oninput="syncVolFromRange()" />
+                <span style="font-size:13px; font-weight:800; color:var(--orange-dark);">TEU</span>
+              </div>
+            </div>
+            <div class="form-group full">
+              <div class="alert-banner alert-err" id="bkWarningBox" style="display:none;">
+                <span id="bkWarningText"></span>
+              </div>
+            </div>
+            <div class="form-group full">
+              <button type="button" class="btn-primary" id="btnCreateBooking" onclick="createOrderBooking()">
+                Pesan Pengiriman Sekarang (Terbitkan Resi Booking)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Ringkasan Pemesanan &amp; Rincian Teknis</h3>
+              <p class="card-desc">Urutan singgah pelabuhan, estimasi waktu tempuh, BBM, emisi CO₂, dan tarif Tabel D.4.</p>
+            </div>
+            <span class="badge badge-teal" id="bkStatusBadge">Memenuhi Standar Layanan</span>
+          </div>
+          <div class="itinerary-box">
+            <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase;">Urutan Singgah Pelabuhan &amp; Alur Pengiriman Anda</div>
+            <div class="stop-chain" id="bkStopChain"></div>
+            <div style="font-size:13px; color:var(--text-secondary);" id="bkRouteNote"></div>
+          </div>
+          <div class="spec-list" id="bkDetailSpecs"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-fleet" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Spesifikasi Armada &amp; Jadwal Koridor Pendulum (R1–R4)</h2>
+            <p class="card-desc">Dioperasikan oleh <strong>Konsorsium Pelayaran Nusantara Bahari</strong> (Tabel D.5a, Tabel D.6, dan Tabel D.7).</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="corridor-box" style="background:#FFF; border-top:3px solid #F59E0B;">
+            <span class="badge badge-amber">Tipe S • Pengumpan Kecil</span>
+            <h3 style="margin:8px 0 4px; font-size:17px;">Kapasitas 100 TEU</h3>
+            <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-secondary);">Efektif maks. 95 TEU (95%). Cocok untuk jalur pengumpan &amp; Teluk Rimba (TRB).</p>
+            <div class="spec-list">
+              <div class="spec-row"><span>Kecepatan Maksimum</span><strong>12,0 knot</strong></div>
+              <div class="spec-row"><span>Pilihan Kecepatan Operasi</span><strong>9,0 / 10,0 / 11,0 kn</strong></div>
+              <div class="spec-row"><span>Konsumsi BBM di Laut</span><strong>2,28 / 3,00 / 3,84 ton/hari</strong></div>
+              <div class="spec-row"><span>Konsumsi BBM saat Sandar</span><strong>1,20 ton/hari</strong></div>
+              <div class="spec-row"><span>Akses Pelabuhan</span><strong style="color:var(--teal);">Semua 9 Pelabuhan (Termasuk TRB)</strong></div>
+            </div>
+          </div>
+          <div class="corridor-box" style="background:#FFF; border-top:3px solid #0F766E;">
+            <span class="badge badge-teal">Tipe M • Pengumpan Menengah</span>
+            <h3 style="margin:8px 0 4px; font-size:17px;">Kapasitas 250 TEU</h3>
+            <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-secondary);">Efektif maks. 237 TEU (95%). Keseimbangan kapasitas dan efisiensi BBM.</p>
+            <div class="spec-list">
+              <div class="spec-row"><span>Kecepatan Maksimum</span><strong>14,0 knot</strong></div>
+              <div class="spec-row"><span>Pilihan Kecepatan Operasi</span><strong>10,5 / 12,0 / 13,0 kn</strong></div>
+              <div class="spec-row"><span>Konsumsi BBM di Laut</span><strong>4,24 / 6,00 / 7,39 ton/hari</strong></div>
+              <div class="spec-row"><span>Konsumsi BBM saat Sandar</span><strong>2,20 ton/hari</strong></div>
+              <div class="spec-row"><span>Akses Pelabuhan</span><strong style="color:var(--teal);">Semua 9 Pelabuhan (Termasuk TRB)</strong></div>
+            </div>
+          </div>
+          <div class="corridor-box" style="background:#FFF; border-top:3px solid #0B4F71;">
+            <span class="badge badge-sea">Tipe L • Kapal Utama (Mainliner)</span>
+            <h3 style="margin:8px 0 4px; font-size:17px;">Kapasitas 500 TEU</h3>
+            <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-secondary);">Efektif maks. 475 TEU (95%). Kapasitas utama untuk koridor padat.</p>
+            <div class="spec-list">
+              <div class="spec-row"><span>Kecepatan Maksimum</span><strong>16,0 knot</strong></div>
+              <div class="spec-row"><span>Pilihan Kecepatan Operasi</span><strong>11,0 / 12,5 / 14,0 kn</strong></div>
+              <div class="spec-row"><span>Konsumsi BBM di Laut</span><strong>7,53 / 10,50 / 14,10 ton/hari</strong></div>
+              <div class="spec-row"><span>Konsumsi BBM saat Sandar</span><strong>3,50 ton/hari</strong></div>
+              <div class="spec-row"><span>Akses Pelabuhan</span><strong style="color:var(--red);">Dilarang Singgah di TRB (Alur Dangkal)</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Daftar Koridor Layanan Pendulum Aktif (R1–R4 — Tabel D.7)</h3>
+            <p class="card-desc">Batas waktu tempuh satu arah maksimum 14,5 hari.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Koridor</th>
+                <th>Urutan Berangkat (Arah Pergi)</th>
+                <th>Urutan Kunjungan Satu Putaran Lengkap</th>
+                <th class="text-right">Jarak 1 Arah</th>
+                <th>Aturan Armada &amp; Akses</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-teal">R1</span></td>
+                <td><strong>Utama Timur</strong></td>
+                <td>TKU – TSM – BNR – KRT – TMT – SRD</td>
+                <td>TKU – TSM – BNR – KRT – TMT – SRD – TMT – KRT – BNR – TSM – (TKU)</td>
+                <td class="text-right"><strong>2.435 nm</strong></td>
+                <td>Tipe S, M, atau L (Melayani 3TP TMT &amp; SRD)</td>
+                <td class="text-center"><button type="button" class="btn-sm" onclick="playPriwing('priwing'); sendToBooking('TKU','SRD')">Pesan Rute Ini</button></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-sea">R2</span></td>
+                <td><strong>Jalur Utama Barat–Tengah</strong></td>
+                <td>TKU – TSM – BNR</td>
+                <td>TKU – TSM – BNR – TSM – (kembali ke TKU)</td>
+                <td class="text-right"><strong>905 nm</strong></td>
+                <td>Tipe S, M, atau L (Penghubung Hub Barat &amp; BNR)</td>
+                <td class="text-center"><button type="button" class="btn-sm" onclick="playPriwing('priwing'); sendToBooking('TKU','BNR')">Pesan Rute Ini</button></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-orange">R3</span></td>
+                <td><strong>Pengumpan Nusa Tenggara</strong></td>
+                <td>TSM – PGD – LSJ</td>
+                <td>TSM – PGD – LSJ – PGD – (kembali ke TSM)</td>
+                <td class="text-right"><strong>840 nm</strong></td>
+                <td>Tipe S, M, atau L (Melayani Prioritas 3TP PGD)</td>
+                <td class="text-center"><button type="button" class="btn-sm" onclick="playPriwing('priwing'); sendToBooking('TSM','PGD')">Pesan Rute Ini</button></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-purple">R4</span></td>
+                <td><strong>Pengumpan Sulawesi–Maluku</strong></td>
+                <td>BNR – TRB – KRT</td>
+                <td>BNR – TRB – KRT – TRB – (kembali ke BNR)</td>
+                <td class="text-right"><strong>695 nm</strong></td>
+                <td><strong>Khusus Tipe S atau M</strong> (Alur Dangkal TRB)</td>
+                <td class="text-center"><button type="button" class="btn-sm" onclick="playPriwing('priwing'); sendToBooking('BNR','TRB')">Pesan Rute Ini</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Waktu Standar Sandar per Singgah (Tabel D.6 — dalam Jam)</h3>
+            <p class="card-desc">Mencakup waktu tunggu, tambat, dan bongkar muat nominal di setiap pelabuhan singgah.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipe Kapal</th>
+                <th class="text-center">TKU</th>
+                <th class="text-center">TSM</th>
+                <th class="text-center">BNR</th>
+                <th class="text-center">PGD (3TP)</th>
+                <th class="text-center">LSJ</th>
+                <th class="text-center">TRB</th>
+                <th class="text-center">KRT</th>
+                <th class="text-center">TMT (3TP)</th>
+                <th class="text-center">SRD (3TP)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Kapal Tipe S (100 TEU)</strong></td>
+                <td class="text-center">14 jam</td><td class="text-center">14 jam</td><td class="text-center">16 jam</td>
+                <td class="text-center">16 jam</td><td class="text-center">18 jam</td><td class="text-center">18 jam</td>
+                <td class="text-center">18 jam</td><td class="text-center">22 jam</td><td class="text-center">22 jam</td>
+              </tr>
+              <tr>
+                <td><strong>Kapal Tipe M (250 TEU)</strong></td>
+                <td class="text-center">18 jam</td><td class="text-center">18 jam</td><td class="text-center">20 jam</td>
+                <td class="text-center">18 jam</td><td class="text-center">22 jam</td><td class="text-center">22 jam</td>
+                <td class="text-center">22 jam</td><td class="text-center">26 jam</td><td class="text-center">26 jam</td>
+              </tr>
+              <tr>
+                <td><strong>Kapal Tipe L (500 TEU)</strong></td>
+                <td class="text-center">22 jam</td><td class="text-center">22 jam</td><td class="text-center">26 jam</td>
+                <td class="text-center">22 jam</td><td class="text-center">28 jam</td><td class="text-center"><span class="badge badge-red">Tidak Bisa Sandar</span></td>
+                <td class="text-center">28 jam</td><td class="text-center">34 jam</td><td class="text-center">34 jam</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-tracking" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pengecekan Resi &amp; Pelacakan Lokasi Kontainer di Pelabuhan</h2>
+            <p class="card-desc">Masukkan kode resi, nama perusahaan, atau nama penanggung jawab—atau pilih dari daftar pesanan aktif di bawah.</p>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <input type="text" id="inpSearchResi" class="form-input" style="max-width:360px;" placeholder="Cari kode resi, perusahaan, atau PIC..." onkeydown="if(event.key==='Enter') searchResi()" />
+          <button type="button" class="btn-sm" style="padding:9px 16px;" onclick="playPriwing('priwing'); searchResi()">Cari Resi / Pemesan</button>
+        </div>
+      </div>
+
+      <div class="grid-1-1">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-orange" id="trkStatusBadge">Dalam Pelayaran / Sandar Transit</span>
+              <h3 class="card-title" style="margin-top:8px; font-size:17px;" id="trkResiHeading">Kode Booking / Resi: KPNB-2027-1001</h3>
+              <p class="card-desc" id="trkMetaSub"></p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:7px;">
+              <button type="button" class="btn-sm btn-navy" onclick="openInvoiceModal(selectedResi)">🧾 Lihat Invoice &amp; PDF</button>
+              <button type="button" class="btn-sm" id="btnAdvanceStage" onclick="playPriwing('priwing'); advanceTrackingStage()">Simulasikan Tahap Berikutnya →</button>
+            </div>
+          </div>
+          <div class="alert-banner alert-ok" id="trkLocationBanner" style="margin-bottom:14px;"></div>
+          <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); text-transform:uppercase;">Timeline Pergerakan Kontainer per Pelabuhan</div>
+          <div class="stepper" id="trkStepper"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Rincian Pemesanan &amp; Tagihan (Invoice)</h3>
+              <p class="card-desc">Ringkasan data pemesanan dan tarif angkutan yang diterbitkan pada invoice.</p>
+            </div>
+            <button type="button" class="btn-sm btn-navy" onclick="openInvoiceModal(selectedResi)">📄 Ekspor Invoice PDF</button>
+          </div>
+          <div class="spec-list" id="trkDocSpecs"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Daftar Pesanan Kontainer Anda</h3>
+            <p class="card-desc">Klik <strong>Invoice PDF</strong> pada baris pesanan manapun untuk membuka invoice resmi dan menyimpannya ke PDF.</p>
+          </div>
+          <span class="badge badge-orange" id="trkTotalOrdersBadge">2 Pesanan Tercatat</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode Resi / Booking</th>
+                <th>Tanggal &amp; Jam Pemesanan</th>
+                <th>Perusahaan &amp; Penanggung Jawab</th>
+                <th>Asal → Tujuan (Koridor)</th>
+                <th>Armada &amp; Kec.</th>
+                <th class="text-center">Volume</th>
+                <th class="text-right">Total Tarif</th>
+                <th>Lokasi Pelabuhan Saat Ini</th>
+                <th class="text-center">Aksi &amp; Invoice</th>
+              </tr>
+            </thead>
+            <tbody id="trkOrdersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-tariff" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Daftar Tarif Resmi Angkutan Kontainer (Tabel D.4 — Rp Juta / TEU)</h2>
+            <p class="card-desc">Tarif tetap berlaku untuk kontainer berisi (<em>laden</em>). Pengiriman arah balik ke barat mendapat diskon insentif 40%.</p>
+          </div>
+          <div style="min-width:250px;">
+            <input type="text" id="tariffSearch" class="form-input" placeholder="Cari kode/nama pelabuhan..." oninput="renderTariffTable()" />
+          </div>
+        </div>
+        <div class="preset-row" style="margin-bottom:16px;">
+          <button type="button" class="preset-btn active" data-tfilter="ALL" onclick="playPriwing('priwing'); setTariffFilter('ALL')">Semua Pasangan Resmi (39 Rute)</button>
+          <button type="button" class="preset-btn" data-tfilter="EAST" onclick="playPriwing('priwing'); setTariffFilter('EAST')">Arah Pergi ke Timur</button>
+          <button type="button" class="preset-btn" data-tfilter="WEST" onclick="playPriwing('priwing'); setTariffFilter('WEST')">Arah Balik ke Barat (Diskon 40%)</button>
+          <button type="button" class="preset-btn" data-tfilter="3TP" onclick="playPriwing('priwing'); setTariffFilter('3TP')">Pelabuhan Prioritas 3TP</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pelabuhan Asal</th>
+                <th>Pelabuhan Tujuan</th>
+                <th>Kategori Arah</th>
+                <th class="text-right">Jarak Langsung (nm)</th>
+                <th class="text-right">Tarif Resmi (Rp Jt/TEU)</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tariffTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="invoice-thank-toast" id="invoiceThankToast" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="invoiceModal" onclick="if(event.target===this) closeInvoiceModal()">
+    <div class="invoice-sheet" id="invoiceSheetContent"></div>
+  </div>
+
+  <div class="toast" id="toastBox">
+    <span style="display:inline-flex; width:22px; height:22px; background:#F97316; border-radius:50%; align-items:center; justify-content:center; font-size:12px;">✓</span>
+    <div>
+      <div id="toastTitle">Pesanan Berhasil Dibuat!</div>
+      <div id="toastSub" style="font-size:11.5px; color:#CBD5E1;"></div>
+    </div>
+    <button type="button" class="btn-sm" style="background:#F97316; color:#FFF; border-color:#F97316;" onclick="goToTrackingFromToast()">Lacak Resi →</button>
+  </div>
+
+  <script>
+    let audioCtx = null;
+    function playPriwing(kind = 'priwing') {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const notes = kind === 'thank'
+          ? [659.25, 880.0, 1174.66, 1318.51]
+          : kind === 'tap'
+          ? [587.33, 880.0]
+          : [783.99, 1046.5, 1318.51];
+
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          const t0 = now + idx * 0.055;
+          osc.frequency.setValueAtTime(freq, t0);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.08, t0 + 0.11);
+
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(0.055, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.17);
+        });
+      } catch (_) {}
+    }
+
+    const HERO_FEATURE_BALLOONS = {
+      corridor: {
+        ico: '🧭',
+        title: 'Koridor R1–R4 (9 Pelabuhan)',
+        text: 'Fokus layanan khusus di empat jalur utama R1–R4 dari barat ke timur biar arus kapal tertata rapi.'
+      },
+      scheduled: {
+        ico: '🚢',
+        title: '100% Kapal Terjadwal',
+        text: 'Berangkat & sandar punya jadwal jelas—tinggal cocokin rute, kapal, sama volume muatan lo.'
+      },
+      backhaul40: {
+        ico: '🎁',
+        title: 'Diskon Arah Balik 40%',
+        text: 'Kirim muatan balik ke arah barat dapet potongan tarif 40% biar kapal pulangnya nggak kosong melompong!'
+      },
+      priority3tp: {
+        ico: '🏝️',
+        title: 'Prioritas 3TP (≥ 95%)',
+        text: 'PGD, TMT, dan SRD dijaga ketat biar pasokan kebutuhan pokok & logistiknya aman terus.'
+      }
+    };
+
+    let activeHeroBalloonKey = null;
+
+    function toggleHeroFeatureBalloon(key) {
+      playPriwing('priwing');
+      const balloon = document.getElementById('heroFeatureBalloon');
+      const buttons = document.querySelectorAll('[data-hfeat]');
+
+      if (activeHeroBalloonKey === key) {
+        activeHeroBalloonKey = null;
+        buttons.forEach(b => b.classList.remove('active-pill'));
+        balloon.classList.remove('open');
+        return;
+      }
+
+      activeHeroBalloonKey = key;
+      buttons.forEach(b => b.classList.toggle('active-pill', b.dataset.hfeat === key));
+      const info = HERO_FEATURE_BALLOONS[key];
+      balloon.innerHTML = `
+        <div class="pill-balloon-left">
+          <span class="balloon-badge-ico" style="font-size:19px;">${info.ico}</span>
+          <div>
+            <div style="font-size:13.5px; font-weight:800; color:var(--navy);">${info.title}</div>
+            <div style="font-size:12.6px; color:var(--text-secondary);">${info.text}</div>
+          </div>
+        </div>
+        <button type="button" class="pill-balloon-close" onclick="closeHeroFeatureBalloon(event)">✕</button>
+      `;
+      balloon.classList.remove('open');
+      void balloon.offsetWidth;
+      balloon.classList.add('open');
+    }
+
+    function closeHeroFeatureBalloon(ev) {
+      if (ev) ev.stopPropagation();
+      playPriwing('tap');
+      activeHeroBalloonKey = null;
+      document.querySelectorAll('[data-hfeat]').forEach(b => b.classList.remove('active-pill'));
+      document.getElementById('heroFeatureBalloon').classList.remove('open');
+    }
+
+    let thankTimer = null;
+    function triggerInvoiceThankYou(resi, shipper) {
+      playPriwing('thank');
+      const el = document.getElementById('invoiceThankToast');
+      el.innerHTML = `
+        <div style="font-size:28px; line-height:1.1; margin-bottom:6px; animation:wiggleIcon 0.9s ease-in-out infinite;">💌✨🚢</div>
+        <div style="font-size:15.5px; font-weight:800; color:var(--navy);">Terima kasih sudah bikin invoice ini!</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); margin-top:4px;">
+          Dokumen <strong>INV-${resi}</strong> untuk <strong>${shipper}</strong> udah siap meluncur~
+        </div>
+      `;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+      if (thankTimer) clearTimeout(thankTimer);
+      thankTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2750);
+    }
+
+    const PORTS = {
+      TKU: { code: 'TKU', name: 'Tanjung Karang Utama', cls: 'Pusat Barat', is3TP: false, prod: 30, yardMax: null, minCall: 2, desc: 'Pelabuhan pusat barat utama dengan produktivitas bongkar muat 30 TEU/jam dan singgah minimum 2x/minggu.' },
+      TSM: { code: 'TSM', name: 'Teluk Semeru', cls: 'Pusat Barat', is3TP: false, prod: 28, yardMax: 110, minCall: 2, desc: 'Pusat barat sekaligus simpul transshipment (batas lahan 110 TEU/minggu) penghubung koridor utama dan R3.' },
+      BNR: { code: 'BNR', name: 'Bone Raya', cls: 'Pusat Tengah (Sub-Hub)', is3TP: false, prod: 20, yardMax: 140, minCall: 3, desc: 'Sub-hub pusat tengah (batas lahan 140 TEU/minggu, singgah min. 3x/minggu) penghubung timur dan R4.' },
+      PGD: { code: 'PGD', name: 'Pulau Gading', cls: 'Cabang', is3TP: true, prod: 8, yardMax: null, minCall: 1, desc: 'Pelabuhan cabang Prioritas 3TP dengan standar pemenuhan permintaan minimal 95% pada koridor R3.' },
+      LSJ: { code: 'LSJ', name: 'Labuan Senja', cls: 'Cabang', is3TP: false, prod: 12, yardMax: null, minCall: 1, desc: 'Pelabuhan cabang timur pada koridor pengumpan Nusa Tenggara (R3) dengan produktivitas 12 TEU/jam.' },
+      TRB: { code: 'TRB', name: 'Teluk Rimba', cls: 'Cabang (Alur Dangkal)', is3TP: false, prod: 11, yardMax: null, minCall: 1, desc: 'Pelabuhan alur dangkal; hanya dapat disinggahi Kapal Tipe S (100 TEU) atau Tipe M (250 TEU) melalui R4.' },
+      KRT: { code: 'KRT', name: 'Karang Timur', cls: 'Cabang Regional', is3TP: false, prod: 14, yardMax: 70, minCall: 1, desc: 'Cabang regional timur dengan izin transshipment (batas lahan 70 TEU/minggu) pertemuan koridor R1 dan R4.' },
+      TMT: { code: 'TMT', name: 'Tanjung Mutiara', cls: 'Cabang', is3TP: true, prod: 9, yardMax: null, minCall: 1, desc: 'Pelabuhan cabang berstatus Prioritas 3TP di kawasan timur dengan standar pemenuhan minimal 95%.' },
+      SRD: { code: 'SRD', name: 'Sorindo', cls: 'Cabang', is3TP: true, prod: 8, yardMax: null, minCall: 1, desc: 'Pelabuhan Prioritas 3TP di ujung timur jaringan (2.365 nm dari TKU) dengan diskon arah balik 40%.' }
+    };
+    const PORT_CODES = Object.keys(PORTS);
+
+    const DIST_MATRIX = {
+      TKU: { TKU: 0, TSM: 435, BNR: 875, PGD: 965, LSJ: 1275, TRB: 1195, KRT: 1520, TMT: 1785, SRD: 2365 },
+      TSM: { TKU: 435, TSM: 0, BNR: 470, PGD: 530, LSJ: 840, TRB: 785, KRT: 1090, TMT: 1355, SRD: 1940 },
+      BNR: { TKU: 875, TSM: 470, BNR: 0, PGD: 245, LSJ: 475, TRB: 320, KRT: 665, TMT: 915, SRD: 1500 },
+      PGD: { TKU: 965, TSM: 530, BNR: 245, PGD: 0, LSJ: 310, TRB: 350, KRT: 570, TMT: 845, SRD: 1415 },
+      LSJ: { TKU: 1275, TSM: 840, BNR: 475, PGD: 310, LSJ: 0, TRB: 305, KRT: 280, TMT: 560, SRD: 1115 },
+      TRB: { TKU: 1195, TSM: 785, BNR: 320, PGD: 350, LSJ: 305, TRB: 0, KRT: 375, TMT: 600, SRD: 1185 },
+      KRT: { TKU: 1520, TSM: 1090, BNR: 665, PGD: 570, LSJ: 280, TRB: 375, KRT: 0, TMT: 280, SRD: 850 },
+      TMT: { TKU: 1785, TSM: 1355, BNR: 915, PGD: 845, LSJ: 560, TRB: 600, KRT: 280, TMT: 0, SRD: 585 },
+      SRD: { TKU: 2365, TSM: 1940, BNR: 1500, PGD: 1415, LSJ: 1115, TRB: 1185, KRT: 850, TMT: 585, SRD: 0 }
+    };
+
+    const TARIFF_D4 = {
+      TKU: { BNR: 10.0, PGD: 10.8, LSJ: 13.6, TRB: 12.9, KRT: 15.8, TMT: 18.2, SRD: 23.5 },
+      TSM: { BNR: 6.3, PGD: 6.8, LSJ: 9.6, TRB: 9.1, KRT: 11.9, TMT: 14.3, SRD: 19.6 },
+      BNR: { TKU: 6.0, TSM: 3.8, PGD: 4.2, LSJ: 6.3, TRB: 4.9, KRT: 8.0, TMT: 10.3, SRD: 15.6 },
+      PGD: { TKU: 6.5, TSM: 4.1, BNR: 2.5 },
+      LSJ: { TKU: 8.2, TSM: 5.8, BNR: 3.8 },
+      TRB: { TKU: 7.7, TSM: 5.5, BNR: 2.9 },
+      KRT: { TKU: 9.5, TSM: 7.1, BNR: 4.8 },
+      TMT: { TKU: 10.9, TSM: 8.6, BNR: 6.2 },
+      SRD: { TKU: 14.1, TSM: 11.8, BNR: 9.4 }
+    };
+
+    const VESSELS = {
+      S: { code: 'S', name: 'Kapal Tipe S (Pengumpan Kecil)', cap: 100, effCap: 95, speeds: [9.0, 10.0, 11.0], seaFuel: { '9.0': 2.28, '10.0': 3.00, '11.0': 3.84 }, berthFuel: 1.20 },
+      M: { code: 'M', name: 'Kapal Tipe M (Pengumpan Menengah)', cap: 250, effCap: 237, speeds: [10.5, 12.0, 13.0], seaFuel: { '10.5': 4.24, '12.0': 6.00, '13.0': 7.39 }, berthFuel: 2.20 },
+      L: { code: 'L', name: 'Kapal Tipe L (Kapal Utama)', cap: 500, effCap: 475, speeds: [11.0, 12.5, 14.0], seaFuel: { '11.0': 7.53, '12.5': 10.50, '14.0': 14.10 }, berthFuel: 3.50 }
+    };
+
+    const BERTH_HOURS = {
+      S: { TKU: 14, TSM: 14, BNR: 16, PGD: 16, LSJ: 18, TRB: 18, KRT: 18, TMT: 22, SRD: 22 },
+      M: { TKU: 18, TSM: 18, BNR: 20, PGD: 18, LSJ: 22, TRB: 22, KRT: 22, TMT: 26, SRD: 26 },
+      L: { TKU: 22, TSM: 22, BNR: 26, PGD: 22, LSJ: 28, TRB: null, KRT: 28, TMT: 34, SRD: 34 }
+    };
+
+    const ROUTES_R1_R4 = {
+      R1: { code: 'R1', name: 'Utama Timur', stops: ['TKU', 'TSM', 'BNR', 'KRT', 'TMT', 'SRD'], distOneWay: 2435, baseFwdWeekly: 360, baseBackRatio: 0.42, note: 'Menghubungkan pusat barat hingga ujung timur prioritas 3TP (TMT & SRD) dengan rute pendulum panjang.' },
+      R2: { code: 'R2', name: 'Jalur Utama Barat–Tengah', stops: ['TKU', 'TSM', 'BNR'], distOneWay: 905, baseFwdWeekly: 240, baseBackRatio: 0.48, note: 'Koridor tulang punggung barat–tengah menuju sub-hub Bone Raya (BNR) dengan frekuensi tinggi.' },
+      R3: { code: 'R3', name: 'Pengumpan Nusa Tenggara', stops: ['TSM', 'PGD', 'LSJ'], distOneWay: 840, baseFwdWeekly: 120, baseBackRatio: 0.40, note: 'Koridor pengumpan yang melayani pelabuhan Prioritas 3TP Pulau Gading (PGD) dan Labuan Senja (LSJ).' },
+      R4: { code: 'R4', name: 'Pengumpan Sulawesi–Maluku', stops: ['BNR', 'TRB', 'KRT'], distOneWay: 695, baseFwdWeekly: 145, baseBackRatio: 0.45, note: 'Koridor pengumpan dari sub-hub BNR ke Teluk Rimba (TRB — khusus Kapal Tipe S/M) dan Karang Timur (KRT).' }
+    };
+
+    const BALANCESEA_MODES = {
+      about: {
+        icon: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="11" fill="#FFF4EB" stroke="#F97316" stroke-width="2"/><circle cx="10.5" cy="12.5" r="1.6" fill="#0B4F71"/><circle cx="17.5" cy="12.5" r="1.6" fill="#0B4F71"/><path d="M10.5 16.5C12 18.2 16 18.2 17.5 16.5" stroke="#F97316" stroke-width="2" stroke-linecap="round"/><path d="M5 10L7.5 8.5M23 10L20.5 8.5" stroke="#0F766E" stroke-width="2" stroke-linecap="round"/></svg>`,
+        headline: 'Balance-Sea',
+        summary: 'Platform layanan pelayaran pendulum <strong>Konsorsium Pelayaran Nusantara Bahari (KPNB)</strong> pada koridor <strong>R1–R4 (9 Pelabuhan)</strong> untuk menyeimbangkan muatan pergi dan balik (<em>backhaul</em>), mengoptimalkan keterisian slot kapal, memantau emisi karbon, serta menjaga distribusi ke wilayah <strong>3TP</strong> tetap terpenuhi.',
+        cards: [
+          { ico: '⚖️', title: 'Keseimbangan Muatan Pergi–Balik', desc: 'Meningkatkan rasio muatan balik dengan insentif tarif 40% arah barat.' },
+          { ico: '🏝️', title: 'Prioritas Wilayah 3TP', desc: 'Menjaga standar pemenuhan muatan ≥ 95% di PGD, TMT, dan SRD.' },
+          { ico: '🌿', title: 'Pemantauan BBM & Jejak CO₂', desc: 'Mengukur konsumsi bahan bakar laut/sandar serta emisi karbon per TEU-km.' }
+        ]
+      },
+      usage: {
+        icon: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><rect x="4" y="6" width="20" height="16" rx="4" fill="#E5F3FA" stroke="#0B4F71" stroke-width="2"/><path d="M9 17L12.5 13L15.5 15.5L19.5 10.5" stroke="#F97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19.5" cy="10.5" r="2" fill="#0F766E"/></svg>`,
+        headline: 'Manfaat & Kegunaan Balance-Sea',
+        summary: 'Menyatukan simulasi penjadwalan armada, eksplorasi jaringan pelabuhan, pemesanan slot kontainer antarpulau, pelacakan resi, dan penerbitan invoice PDF dalam satu sistem terpadu.',
+        cards: [
+          { ico: '📊', title: 'Evaluasi Armada & Slot', desc: 'Menguji alokasi kapal S/M/L, kecepatan, dan frekuensi pada koridor R1–R4.' },
+          { ico: '🗺️', title: 'Eksplorasi Rute & Pelabuhan', desc: 'Melihat jarak mil laut, produktivitas bongkar muat, dan batas transshipment.' },
+          { ico: '🧾', title: 'Pemesanan & Invoice PDF', desc: 'Memesan slot kontainer, melacak posisi sandar, dan mengunduh invoice PDF.' }
+        ]
+      },
+      howto: {
+        icon: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M14 4L16.8 10.2L23.5 11L18.5 15.5L20 22.2L14 18.8L8 22.2L9.5 15.5L4.5 11L11.2 10.2L14 4Z" fill="#FEF7E6" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+        headline: 'Panduan Singkat Penggunaan',
+        summary: 'Gunakan tab di atas untuk menguji skenario armada, meninjau peta pelabuhan, memesan slot kontainer berdasarkan tarif Tabel D.4, hingga melacak status resi dan mengunduh invoice.',
+        cards: [
+          { ico: '1️⃣', title: 'Uji Skenario & Armada', desc: 'Pilih preset atau atur permintaan, backhaul, serta konfigurasi kapal R1–R4.' },
+          { ico: '2️⃣', title: 'Cek Jaringan & Tarif D.4', desc: 'Tinjau lintasan pelabuhan dan tarif resmi antar-pelabuhan.' },
+          { ico: '3️⃣', title: 'Pesan & Cetak Invoice PDF', desc: 'Terbitkan resi booking di Tab 3, lalu lacak dan cetak invoice di Tab 5.' }
+        ]
+      },
+      rules: {
+        icon: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none"><path d="M14 4L22 7.5V13.5C22 19.2 18.6 23.2 14 25C9.4 23.2 6 19.2 6 13.5V7.5L14 4Z" fill="#E6F6F4" stroke="#0F766E" stroke-width="2"/><path d="M10.5 14.5L13 17L18 11.5" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        headline: 'Standar Layanan & Batasan Operasional KPNB',
+        summary: 'Seluruh perhitungan mengacu pada ketentuan resmi KPNB: utilisasi slot efektif dibatasi <strong>95%</strong>, batas waktu tempuh satu arah maksimal <strong>14,5 hari</strong>, dan pelabuhan alur dangkal <strong>TRB</strong> hanya dapat disinggahi Kapal Tipe S atau M.',
+        cards: [
+          { ico: '🚢', title: 'Kapasitas Efektif 95%', desc: 'Tipe S: 95 TEU · Tipe M: 237 TEU · Tipe L: 475 TEU.' },
+          { ico: '⏱️', title: 'Transit 1 Arah ≤ 14,5 Hari', desc: 'Menghitung waktu berlayar ditambah waktu sandar standar (Tabel D.6).' },
+          { ico: '⚠️', title: 'Akses Alur Dangkal TRB', desc: 'Kapal Tipe L (500 TEU) tidak dapat sandar di Teluk Rimba (TRB).' }
+        ]
+      }
+    };
+
+    const PRESETS = {
+      optimal: { title: 'Optimal Seimbang', demand: 100, backhaulBoost: 25, corridors: { R1: { active: true, type: 'M', speed: 12.0, freq: 1 }, R2: { active: true, type: 'M', speed: 10.5, freq: 2 }, R3: { active: true, type: 'S', speed: 9.0, freq: 2 }, R4: { active: true, type: 'S', speed: 9.0, freq: 1 } } },
+      low: { title: 'Permintaan Rendah (85%)', demand: 85, backhaulBoost: 15, corridors: { R1: { active: true, type: 'M', speed: 12.0, freq: 2 }, R2: { active: true, type: 'M', speed: 10.5, freq: 1 }, R3: { active: true, type: 'S', speed: 9.0, freq: 1 }, R4: { active: true, type: 'S', speed: 10.5, freq: 1 } } },
+      peak: { title: 'Permintaan Puncak (115%)', demand: 115, backhaulBoost: 30, corridors: { R1: { active: true, type: 'L', speed: 14.0, freq: 2 }, R2: { active: true, type: 'M', speed: 13.0, freq: 2 }, R3: { active: true, type: 'S', speed: 11.0, freq: 2 }, R4: { active: true, type: 'M', speed: 13.0, freq: 2 } } },
+      backhaul: { title: 'Lonjakan Backhaul (+40%)', demand: 105, backhaulBoost: 45, corridors: { R1: { active: true, type: 'M', speed: 12.0, freq: 1 }, R2: { active: true, type: 'M', speed: 10.5, freq: 2 }, R3: { active: true, type: 'S', speed: 9.0, freq: 2 }, R4: { active: true, type: 'S', speed: 9.0, freq: 1 } } },
+      eco: { title: 'Eco Slow-Steaming', demand: 95, backhaulBoost: 25, corridors: { R1: { active: true, type: 'M', speed: 10.5, freq: 1 }, R2: { active: true, type: 'M', speed: 10.5, freq: 2 }, R3: { active: true, type: 'S', speed: 9.0, freq: 2 }, R4: { active: true, type: 'S', speed: 9.0, freq: 1 } } }
+    };
+
+    const DEFAULT_ORDERS = [
+      { resi: 'KPNB-2027-1001', timestamp: '11 Desember 2026, Pukul 09:15:24 WIB', shipper: 'PT Timur Raya Agribisnis', picName: 'Ezra Khairunisa', picRole: 'Kepala Operasional Logistik', picContact: 'ezra.khairunisa@timurraya.co.id', commodity: 'hasil kebun & perikanan', orig: 'SRD', dest: 'TKU', routeLabel: 'R1 — Utama Timur (Langsung)', stops: ['SRD', 'TMT', 'KRT', 'BNR', 'TSM', 'TKU'], currentStopIdx: 3, vesselCode: 'M', vesselName: 'Kapal Tipe M (Pengumpan Menengah)', speed: 12.0, freq: 1, vol: 18, totalTariff: 253.80, distNm: 2435, sailHours: 202.92, berthHours: 130.0, totalDays: 13.87, userCo2Kg: 14568, intensity: 0.179, unitTariff: 14.10, isWest: true },
+      { resi: 'KPNB-2027-1002', timestamp: '11 Desember 2026, Pukul 11:42:10 WIB', shipper: 'CV Nusa Mandiri Distribusi', picName: 'Abel Bahri', picRole: 'Koordinator Distribusi 3TP', picContact: 'abel.bahri@nusamandiri.id', commodity: 'logistik kebutuhan pokok 3TP', orig: 'TSM', dest: 'PGD', routeLabel: 'R3 — Pengumpan Nusa Tenggara (Langsung)', stops: ['TSM', 'PGD'], currentStopIdx: 0, vesselCode: 'S', vesselName: 'Kapal Tipe S (Pengumpan Kecil)', speed: 9.0, freq: 2, vol: 12, totalTariff: 81.60, distNm: 530, sailHours: 58.89, berthHours: 30.0, totalDays: 3.70, userCo2Kg: 2806, intensity: 0.238, unitTariff: 6.80, isWest: false }
+    ];
+
+    let state = JSON.parse(JSON.stringify(PRESETS.optimal));
+    let ordersList = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+    let selectedResi = ordersList[0].resi;
+    let lastCreatedResi = null;
+    let latestBookingSnap = null;
+    let tariffFilter = 'ALL';
+    let currentMapFilter = 'ALL';
+
+    const cselectRegistry = {};
+
+    function renderCustomSelect(id, config) {
+      cselectRegistry[id] = config;
+      const host = document.getElementById(id);
+      if (!host) return;
+      const isOpen = host.querySelector('.cselect')?.classList.contains('open') || false;
+      const selectedItem = config.items.find(it => String(it.value) === String(config.value)) || config.items[0];
+      if (selectedItem) config.value = selectedItem.value;
+
+      let menuHtml = '';
+      let lastGroup = null;
+      config.items.forEach(it => {
+        if (it.group && it.group !== lastGroup) {
+          lastGroup = it.group;
+          menuHtml += `<div class="cselect-group">${it.group}</div>`;
+        }
+        const active = String(it.value) === String(config.value);
+        menuHtml += `<button type="button" class="cselect-opt ${active ? 'selected' : ''}" onclick="pickCustomSelect('${id}', '${String(it.value).replace(/'/g, "\\'")}', event)"><span>${it.label}</span>${active ? '<span>✓</span>' : ''}</button>`;
+      });
+
+      host.innerHTML = `
+        <div class="cselect ${isOpen ? 'open' : ''}">
+          <button type="button" class="cselect-btn" onclick="toggleCustomSelect('${id}', event)">
+            <span class="cselect-text">${selectedItem ? selectedItem.label : ''}</span>
+          </button>
+          <svg class="cselect-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="5 8 10 13 15 8"></polyline>
+          </svg>
+          <div class="cselect-menu">${menuHtml}</div>
+        </div>
+      `;
+    }
+
+    function toggleCustomSelect(id, ev) {
+      ev.stopPropagation();
+      const target = document.getElementById(id)?.querySelector('.cselect');
+      const wasOpen = target?.classList.contains('open');
+      closeAllCustomSelects();
+      if (target && !wasOpen) {
+        playPriwing('tap');
+        target.classList.add('open');
+      }
+    }
+
+    function pickCustomSelect(id, val, ev) {
+      ev.stopPropagation();
+      playPriwing('priwing');
+      const cfg = cselectRegistry[id];
+      if (!cfg) return;
+      cfg.value = val;
+      closeAllCustomSelects();
+      renderCustomSelect(id, cfg);
+      if (typeof cfg.onChange === 'function') cfg.onChange(val);
+    }
+
+    function closeAllCustomSelects() {
+      document.querySelectorAll('.cselect.open').forEach(el => el.classList.remove('open'));
+    }
+
+    document.addEventListener('click', () => closeAllCustomSelects());
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAllCustomSelects(); closeHeroFeatureBalloon(); } });
+
+    const fmt = (n, d = 1) => Number(n).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const fmtInt = n => Math.round(Number(n)).toLocaleString('id-ID');
+    const isWestbound = (orig, dest) => ['TKU', 'TSM'].includes(dest) || (dest === 'BNR' && !['TKU', 'TSM'].includes(orig));
+
+    function formatIdTime(dt) {
+      const bln = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const pad = x => String(x).padStart(2, '0');
+      return `${dt.getDate()} ${bln[dt.getMonth()]} ${dt.getFullYear()}, Pukul ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())} WIB`;
+    }
+
+    function setBalanceSeaMode(modeKey) {
+      const m = BALANCESEA_MODES[modeKey] || BALANCESEA_MODES.about;
+      document.querySelectorAll('[data-bmode]').forEach(btn => btn.classList.toggle('active', btn.dataset.bmode === modeKey));
+      document.getElementById('balanceseaMascotIcon').innerHTML = m.icon;
+      const stage = document.getElementById('balanceseaExplainerStage');
+      stage.style.animation = 'none';
+      void stage.offsetWidth;
+      stage.style.animation = 'popIn 0.24s ease';
+      stage.innerHTML = `
+        <div style="font-size:14.5px; font-weight:800; color:var(--navy); margin-bottom:4px;">${m.headline}</div>
+        <div style="font-size:12.8px; color:var(--text-secondary);">${m.summary}</div>
+        <div class="explainer-cards">
+          ${m.cards.map(c => `
+            <div class="mini-feature">
+              <span style="font-size:18px; line-height:1.1; animation:floatIcon 2.6s ease-in-out infinite;">${c.ico}</span>
+              <div>
+                <strong>${c.title}</strong>
+                <span>${c.desc}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function switchTab(tabId) {
+      closeAllCustomSelects();
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      if (tabId === 'tab-tracking') { renderOrdersTable(); renderTrackingDetail(selectedResi); }
+      if (tabId === 'tab-network') { renderSelectedRouteBanner(currentMapFilter); }
+    }
+
+    function buildCorridorControls() {
+      const host = document.getElementById('corridorControlsGrid');
+      host.innerHTML = ['R1', 'R2', 'R3', 'R4'].map(id => {
+        const meta = ROUTES_R1_R4[id], cfg = state.corridors[id];
+        return `
+          <div class="corridor-box ${cfg.active ? '' : 'inactive'}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label style="font-size:13.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:7px;">
+                <input type="checkbox" ${cfg.active ? 'checked' : ''} onchange="playPriwing('priwing'); state.corridors['${id}'].active=this.checked; markCustomPreset(); buildCorridorControls(); renderSystemDashboard();" />
+                <span>${id} — ${meta.name}</span>
+              </label>
+              <span class="badge badge-neutral">${meta.stops.join('–')}</span>
+            </div>
+            <div class="form-row-3">
+              <div><label class="form-label">Tipe Kapal</label><div id="cs_corr_type_${id}"></div></div>
+              <div><label class="form-label">Kecepatan</label><div id="cs_corr_spd_${id}"></div></div>
+              <div><label class="form-label">Frekuensi</label><div id="cs_corr_frq_${id}"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      ['R1', 'R2', 'R3', 'R4'].forEach(id => {
+        const cfg = state.corridors[id];
+        const vObj = VESSELS[cfg.type];
+        renderCustomSelect(`cs_corr_type_${id}`, {
+          value: cfg.type,
+          items: [
+            { value: 'S', label: 'Tipe S (100 TEU)' },
+            { value: 'M', label: 'Tipe M (250 TEU)' },
+            { value: 'L', label: 'Tipe L (500 TEU)' }
+          ],
+          onChange: val => {
+            state.corridors[id].type = val;
+            state.corridors[id].speed = VESSELS[val].speeds[1];
+            markCustomPreset();
+            buildCorridorControls();
+            renderSystemDashboard();
+          }
+        });
+        renderCustomSelect(`cs_corr_spd_${id}`, {
+          value: Number(cfg.speed).toFixed(1),
+          items: vObj.speeds.map(sp => {
+            const k = sp.toFixed(1);
+            return { value: k, label: `${fmt(sp, 1)} kn (${fmt(vObj.seaFuel[k], 2)} t/hr)` };
+          }),
+          onChange: val => {
+            state.corridors[id].speed = parseFloat(val);
+            markCustomPreset();
+            renderSystemDashboard();
+          }
+        });
+        renderCustomSelect(`cs_corr_frq_${id}`, {
+          value: String(cfg.freq),
+          items: [
+            { value: '1', label: '1x / mgg' },
+            { value: '2', label: '2x / mgg' },
+            { value: '3', label: '3x / mgg' }
+          ],
+          onChange: val => {
+            state.corridors[id].freq = parseInt(val, 10);
+            markCustomPreset();
+            renderSystemDashboard();
+          }
+        });
+      });
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key]; if (!p) return;
+      state = JSON.parse(JSON.stringify(p));
+      document.getElementById('sldDemand').value = state.demand;
+      document.getElementById('sldBackhaul').value = state.backhaulBoost;
+      document.getElementById('lblDemandVal').textContent = `${state.demand}%`;
+      document.getElementById('lblBackhaulVal').textContent = `+${state.backhaulBoost}%`;
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+      document.getElementById('activePresetBadge').textContent = `Aktif: ${p.title}`;
+      buildCorridorControls(); renderSystemDashboard();
+    }
+
+    function markCustomPreset() {
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+      document.getElementById('activePresetBadge').textContent = 'Aktif: Kustom (Manual)';
+    }
+
+    function onSliderChange() {
+      state.demand = parseInt(document.getElementById('sldDemand').value, 10);
+      state.backhaulBoost = parseInt(document.getElementById('sldBackhaul').value, 10);
+      document.getElementById('lblDemandVal').textContent = `${state.demand}%`;
+      document.getElementById('lblBackhaulVal').textContent = `+${state.backhaulBoost}%`;
+      markCustomPreset(); renderSystemDashboard();
+    }
+
+    const CALL_FACTORS = { TKU: 1.00, TSM: 1.00, BNR: 1.00, PGD: 0.80, LSJ: 0.80, TRB: 0.80, KRT: 0.85, TMT: 0.85, SRD: 0.85 };
+    const BM_RATES = { TKU: 0.85, TSM: 0.85, BNR: 0.95, PGD: 1.25, LSJ: 1.20, TRB: 1.20, KRT: 1.15, TMT: 1.25, SRD: 1.30 };
+    const FLEET_RATES = {
+      S: { ownCost: 32, rentCost: 42, ownMax: 3, rentMax: 2, callBase: 5 },
+      M: { ownCost: 55, rentCost: 70, ownMax: 3, rentMax: 3, callBase: 9 },
+      L: { ownCost: 85, rentCost: 105, ownMax: 2, rentMax: 3, callBase: 15 }
+    };
+    const OD_BASE_D3 = {
+      TKU: { BNR: 110, PGD: 17, LSJ: 49, TRB: 32, KRT: 41, TMT: 35, SRD: 44 },
+      TSM: { BNR: 80, PGD: 13, LSJ: 36, TRB: 23, KRT: 29, TMT: 25, SRD: 31 },
+      BNR: { TKU: 41, TSM: 29, PGD: 5, LSJ: 12, TRB: 14, KRT: 10, TMT: 8, SRD: 10 },
+      PGD: { TKU: 5, TSM: 3, BNR: 2 },
+      LSJ: { TKU: 14, TSM: 10, BNR: 4 },
+      TRB: { TKU: 16, TSM: 12, BNR: 6 },
+      KRT: { TKU: 10, TSM: 8, BNR: 4 },
+      TMT: { TKU: 8, TSM: 6, BNR: 3 },
+      SRD: { TKU: 12, TSM: 8, BNR: 3 }
+    };
+
+    function roundHalfUp(x) {
+      return Math.floor(x + 0.5 + 1e-9);
+    }
+
+    let activeMetricKey = 'util';
+    window.selectBalanceMetric = function(key) {
+      playPriwing('priwing');
+      activeMetricKey = key;
+      renderSystemDashboard();
+    };
+
+    function simulateSystem() {
+      const dMult = state.demand / 100;
+      const bMult = 1 + state.backhaulBoost / 100;
+      const results = {}, warnings = [];
+
+      const od = {};
+      let totalDemandW = 0;
+      for (const o of Object.keys(OD_BASE_D3)) {
+        od[o] = {};
+        for (const [d, val] of Object.entries(OD_BASE_D3[o])) {
+          const isWest = (d === 'TKU' || d === 'TSM') || (d === 'BNR' && o !== 'TKU' && o !== 'TSM');
+          const q = roundHalfUp(val * dMult * (isWest ? bMult : 1.0));
+          od[o][d] = q;
+          totalDemandW += q;
+        }
+      }
+
+      const odPaths = {};
+      for (const [o, dests] of Object.entries(od)) {
+        for (const [d, q] of Object.entries(dests)) {
+          if (q <= 0) continue;
+          const r1 = ROUTES_R1_R4.R1.stops, r2 = ROUTES_R1_R4.R2.stops, r3 = ROUTES_R1_R4.R3.stops, r4 = ROUTES_R1_R4.R4.stops;
+          if (['TKU', 'TSM', 'BNR'].includes(o) && ['KRT', 'TMT', 'SRD'].includes(d)) {
+            odPaths[`${o}->${d}`] = [{ r: 'R1', dir: 'fwd', i1: r1.indexOf(o), i2: r1.indexOf(d) }];
+          } else if (['KRT', 'TMT', 'SRD'].includes(o) && ['TKU', 'TSM', 'BNR'].includes(d)) {
+            odPaths[`${o}->${d}`] = [{ r: 'R1', dir: 'back', i1: r1.indexOf(d), i2: r1.indexOf(o) }];
+          } else if (['TKU', 'TSM'].includes(o) && d === 'BNR') {
+            odPaths[`${o}->${d}`] = [{ r: 'R2', dir: 'fwd', i1: r2.indexOf(o), i2: 2 }];
+          } else if (o === 'BNR' && ['TKU', 'TSM'].includes(d)) {
+            odPaths[`${o}->${d}`] = [{ r: 'R2', dir: 'back', i1: r2.indexOf(d), i2: 2 }];
+          } else if (['TKU', 'TSM', 'BNR'].includes(o) && ['PGD', 'LSJ'].includes(d)) {
+            const p = [];
+            if (o === 'TKU') p.push({ r: 'R2', dir: 'fwd', i1: 0, i2: 1 });
+            if (o === 'BNR') p.push({ r: 'R2', dir: 'back', i1: 1, i2: 2 });
+            p.push({ r: 'R3', dir: 'fwd', i1: 0, i2: r3.indexOf(d) });
+            odPaths[`${o}->${d}`] = p;
+          } else if (['PGD', 'LSJ'].includes(o) && ['TKU', 'TSM', 'BNR'].includes(d)) {
+            const p = [{ r: 'R3', dir: 'back', i1: 0, i2: r3.indexOf(o) }];
+            if (d === 'TKU') p.push({ r: 'R2', dir: 'back', i1: 0, i2: 1 });
+            if (d === 'BNR') p.push({ r: 'R2', dir: 'fwd', i1: 1, i2: 2 });
+            odPaths[`${o}->${d}`] = p;
+          } else if (['TKU', 'TSM', 'BNR'].includes(o) && d === 'TRB') {
+            const p = [];
+            if (['TKU', 'TSM'].includes(o)) p.push({ r: 'R2', dir: 'fwd', i1: r2.indexOf(o), i2: 2 });
+            p.push({ r: 'R4', dir: 'fwd', i1: 0, i2: 1 });
+            odPaths[`${o}->${d}`] = p;
+          } else if (o === 'TRB' && ['TKU', 'TSM', 'BNR'].includes(d)) {
+            const p = [{ r: 'R4', dir: 'back', i1: 0, i2: 1 }];
+            if (['TKU', 'TSM'].includes(d)) p.push({ r: 'R2', dir: 'back', i1: r2.indexOf(d), i2: 2 });
+            odPaths[`${o}->${d}`] = p;
+          }
+        }
+      }
+
+      const carried = {};
+      for (const [o, dests] of Object.entries(od)) {
+        for (const [d, q] of Object.entries(dests)) {
+          if (q <= 0) continue;
+          const key = `${o}->${d}`;
+          const pList = odPaths[key] || [];
+          carried[key] = (pList.length > 0 && pList.every(hop => state.corridors[hop.r].active)) ? q : 0;
+        }
+      }
+
+      let legFwd = {}, legBack = {};
+      for (let iter = 0; iter < 6; iter++) {
+        legFwd = { R1: [0,0,0,0,0], R2: [0,0], R3: [0,0], R4: [0,0] };
+        legBack = { R1: [0,0,0,0,0], R2: [0,0], R3: [0,0], R4: [0,0] };
+        for (const [key, q] of Object.entries(carried)) {
+          if (q <= 0) continue;
+          for (const hop of (odPaths[key] || [])) {
+            for (let idx = hop.i1; idx < hop.i2; idx++) {
+              if (hop.dir === 'fwd') legFwd[hop.r][idx] += q;
+              else legBack[hop.r][idx] += q;
+            }
+          }
+        }
+        let anyOver = false;
+        for (const rId of ['R1', 'R2', 'R3', 'R4']) {
+          const cfg = state.corridors[rId];
+          if (!cfg.active) continue;
+          const effCapW = VESSELS[cfg.type].effCap * cfg.freq;
+          for (let idx = 0; idx < legFwd[rId].length; idx++) {
+            if (legFwd[rId][idx] > effCapW + 1e-6) {
+              const sc = effCapW / legFwd[rId][idx];
+              for (const [key, q] of Object.entries(carried)) {
+                if ((odPaths[key] || []).some(h => h.r === rId && h.dir === 'fwd' && h.i1 <= idx && idx < h.i2)) {
+                  carried[key] = q * sc;
+                }
+              }
+              anyOver = true;
+            }
+            if (legBack[rId][idx] > effCapW + 1e-6) {
+              const sc = effCapW / legBack[rId][idx];
+              for (const [key, q] of Object.entries(carried)) {
+                if ((odPaths[key] || []).some(h => h.r === rId && h.dir === 'back' && h.i1 <= idx && idx < h.i2)) {
+                  carried[key] = q * sc;
+                }
+              }
+              anyOver = true;
+            }
+          }
+        }
+        if (!anyOver) break;
+      }
+
+      let totalFuelTons = 0, totalCo2Tons = 0, totalTeuYear = 0, totalCarriedW = 0;
+      let totSlotUsed = 0, totSlotAvail = 0, backSlotUsed = 0, backSlotAvail = 0;
+      let totalCallCostYr = 0, totalTeuKmYear = 0;
+      const shipsNeeded = { S: 0, M: 0, L: 0 };
+
+      for (const [key, q] of Object.entries(carried)) {
+        if (q <= 0) continue;
+        const [o, d] = key.split('->');
+        totalCarriedW += q;
+        totalTeuKmYear += q * DIST_MATRIX[o][d] * 1.852 * 52;
+      }
+      totalTeuYear = totalCarriedW * 52;
+
+      for (const id of ['R1', 'R2', 'R3', 'R4']) {
+        const meta = ROUTES_R1_R4[id], cfg = state.corridors[id], vObj = VESSELS[cfg.type];
+        if (!cfg.active) {
+          results[id] = { active: false, meta, vObj, cfg, util: 0, utilBack: 0, transitDays: 0, rtDays: 0, ships: 0, fwdCarriedW: 0, backCarriedW: 0, annualFuel: 0, annualCo2: 0, fwdTeuNm: 0, backTeuNm: 0, availTotNm: 0 };
+          continue;
+        }
+        if (id === 'R4' && cfg.type === 'L') {
+          warnings.push({ type: 'err', text: 'Koridor R4 melewati Teluk Rimba (TRB) sehingga tidak dapat menggunakan Kapal Tipe L (500 TEU).' });
+        }
+        const berthOneH = meta.stops.reduce((a, p) => a + (BERTH_HOURS[cfg.type][p] || 18), 0);
+        const berthRoundH = meta.stops.reduce((a, p, idx) => {
+          const nCall = (idx === 0 || idx === meta.stops.length - 1) ? 1 : 2;
+          return a + nCall * (BERTH_HOURS[cfg.type][p] || 18);
+        }, 0);
+        const sailOneH = meta.distOneWay / cfg.speed;
+        const sailRoundH = (meta.distOneWay * 2) / cfg.speed;
+        const transitDays = (sailOneH + berthOneH) / 24;
+        const rtDays = (sailRoundH + berthRoundH) / 24;
+
+        if (transitDays > 14.5) {
+          warnings.push({ type: 'warn', text: `Koridor ${id} (${meta.name}) memiliki waktu transit 1 arah ${fmt(transitDays, 2)} hari (> batas 14,5 hari).` });
+        }
+
+        const ships = Math.ceil((rtDays * cfg.freq) / 7 - 1e-9);
+        shipsNeeded[cfg.type] += ships;
+
+        const spKey = cfg.speed.toFixed(1);
+        const seaRate = vObj.seaFuel[spKey] || vObj.seaFuel[vObj.speeds[1].toFixed(1)];
+        const fuelRound = (sailRoundH / 24) * seaRate + (berthRoundH / 24) * vObj.berthFuel;
+        const annualFuel = fuelRound * cfg.freq * 52;
+        const annualCo2 = annualFuel * 3.114;
+
+        const fRate = FLEET_RATES[cfg.type];
+        const callFactorSum = meta.stops.reduce((a, p, idx) => {
+          const nCall = (idx === 0 || idx === meta.stops.length - 1) ? 1 : 2;
+          return a + nCall * CALL_FACTORS[p];
+        }, 0);
+        totalCallCostYr += fRate.callBase * callFactorSum * cfg.freq * 52;
+
+        let fwdTeuNm = 0, backTeuNm = 0, maxFwdW = 0, maxBackW = 0;
+        for (let idx = 0; idx < meta.stops.length - 1; idx++) {
+          const segDist = DIST_MATRIX[meta.stops[idx]][meta.stops[idx + 1]];
+          fwdTeuNm += legFwd[id][idx] * segDist;
+          backTeuNm += legBack[id][idx] * segDist;
+          if (legFwd[id][idx] > maxFwdW) maxFwdW = legFwd[id][idx];
+          if (legBack[id][idx] > maxBackW) maxBackW = legBack[id][idx];
+        }
+        const availDirNm = vObj.cap * cfg.freq * meta.distOneWay;
+        const availTotNm = availDirNm * 2;
+        const util = availTotNm > 0 ? ((fwdTeuNm + backTeuNm) / availTotNm) * 100 : 0;
+        const utilBack = availDirNm > 0 ? (backTeuNm / availDirNm) * 100 : 0;
+
+        totSlotUsed += (fwdTeuNm + backTeuNm);
+        totSlotAvail += availTotNm;
+        backSlotUsed += backTeuNm;
+        backSlotAvail += availDirNm;
+        totalFuelTons += annualFuel;
+        totalCo2Tons += annualCo2;
+
+        results[id] = {
+          active: true, meta, vObj, cfg, util, utilBack, transitDays, rtDays, ships,
+          fwdCarriedW: maxFwdW, backCarriedW: maxBackW, annualFuel, annualCo2,
+          fwdTeuNm, backTeuNm, availTotNm, availDirNm
+        };
+      }
+
+      let fleetCostYr = 0, layupCostYr = 0;
+      const fleetBreakdown = {};
+      for (const t of ['S', 'M', 'L']) {
+        const req = shipsNeeded[t];
+        const rate = FLEET_RATES[t];
+        const ownUsed = Math.min(req, rate.ownMax);
+        const charterUsed = Math.max(0, req - ownUsed);
+        const layup = Math.max(0, rate.ownMax - ownUsed);
+        const luCost = 365 * layup * 0.35 * rate.ownCost;
+        const tCost = 365 * (ownUsed * rate.ownCost + charterUsed * rate.rentCost) + luCost;
+        fleetCostYr += tCost;
+        layupCostYr += luCost;
+        fleetBreakdown[t] = { req, ownUsed, charterUsed, layup, costYr: tCost };
+      }
+
+      let bmWeekly = 0, revWeekly = 0;
+      for (const [key, q] of Object.entries(carried)) {
+        if (q <= 0) continue;
+        const [o, d] = key.split('->');
+        const pList = odPaths[key] || [];
+        let unitBm = BM_RATES[o] + BM_RATES[d];
+        if (pList.length > 1) {
+          const h0 = pList[0];
+          const hubCode = h0.dir === 'fwd' ? ROUTES_R1_R4[h0.r].stops[h0.i2] : ROUTES_R1_R4[h0.r].stops[h0.i1];
+          unitBm += 2 * BM_RATES[hubCode] + 0.50;
+        }
+        bmWeekly += q * unitBm;
+        const tRate = (TARIFF_D4[o] && TARIFF_D4[o][d]) ? TARIFF_D4[o][d] : 0;
+        revWeekly += q * tRate;
+      }
+
+      const fuelCostYr = totalFuelTons * 11.0;
+      const bmCostYr = bmWeekly * 52;
+      const grandTotalCostM = (fleetCostYr + fuelCostYr + totalCallCostYr + bmCostYr) / 1000;
+      const revTotalM = (revWeekly * 52) / 1000;
+      const profitM = revTotalM - grandTotalCostM;
+      const costPerTeu = totalTeuYear > 0 ? ((fleetCostYr + fuelCostYr + totalCallCostYr + bmCostYr) / totalTeuYear) : 0;
+
+      const avgUtil = totSlotAvail > 0 ? (totSlotUsed / totSlotAvail) * 100 : 0;
+      const avgBackUtil = backSlotAvail > 0 ? (backSlotUsed / backSlotAvail) * 100 : 0;
+      const fulfillPct = totalDemandW > 0 ? (totalCarriedW / totalDemandW) * 100 : 0;
+      const intensityKg = totalTeuKmYear > 0 ? ((totalCo2Tons * 1000) / totalTeuKmYear) : 0;
+
+      const activeList = ['R1', 'R2', 'R3', 'R4'].map(id => results[id]).filter(r => r.active);
+      const simpleAvgUtil = activeList.length > 0 ? activeList.reduce((s, r) => s + r.util, 0) / activeList.length : 0;
+
+      const sla3tpPass = fulfillPct >= 95.0 && results.R1.active && results.R3.active;
+      if (!sla3tpPass) {
+        warnings.push({ type: 'warn', text: `Pemenuhan permintaan saat ini ${fmt(fulfillPct, 1)}% (${fmtInt(totalCarriedW)}/${fmtInt(totalDemandW)} TEU/mgg); target 3TP & total ≥ 95%.` });
+      }
+      if (shipsNeeded.S > 5 || shipsNeeded.M > 6 || shipsNeeded.L > 5) {
+        warnings.push({ type: 'err', text: `Kebutuhan kapal (${shipsNeeded.S} S, ${shipsNeeded.M} M, ${shipsNeeded.L} L) melampaui batas maksimum armada milik + sewa (5 S, 6 M, 5 L).` });
+      }
+
+      return {
+        totalFuelTons, totalCo2Tons, totalTeuYear, totalCarriedW, totalDemandW,
+        avgUtil, avgBackUtil, simpleAvgUtil, fulfillPct, intensityKg,
+        grandTotalCostM, revTotalM, profitM, costPerTeu,
+        fleetCostYr, layupCostYr, fuelCostYr, totalCallCostYr, bmCostYr,
+        shipsNeeded, fleetBreakdown, sla3tpPass, warnings, results
+      };
+    }
+
+    function renderSystemDashboard() {
+      const sim = simulateSystem();
+      document.getElementById('kpiAvgUtil').textContent = `${fmt(sim.avgUtil, 2)}%`;
+      document.getElementById('kpiTotalTeu').textContent = `${fmtInt(sim.totalTeuYear)} TEU/thn (${fmtInt(sim.totalCarriedW)}/${fmtInt(sim.totalDemandW)} TEU/mgg) · Biaya Rp ${fmt(sim.grandTotalCostM, 2)} M`;
+      const sBadge = document.getElementById('kpiSla3tpBadge');
+      sBadge.textContent = sim.sla3tpPass ? `Pemenuhan ${fmt(sim.fulfillPct, 1)}% · 3TP ≥ 95%` : `Pemenuhan ${fmt(sim.fulfillPct, 1)}%`;
+      sBadge.className = `badge ${sim.sla3tpPass ? 'badge-teal' : 'badge-amber'}`;
+      document.getElementById('kpiEmissions').textContent = `${fmtInt(sim.totalCo2Tons)} ton`;
+      document.getElementById('kpiFuelTons').textContent = `${fmtInt(sim.totalFuelTons)} ton BBM/thn · ${fmt(sim.intensityKg, 3)} kg/TEU-km`;
+
+      document.getElementById('alertsBox').innerHTML = sim.warnings.length === 0
+        ? `<div class="alert-banner alert-ok"><span><strong>Seluruh Batasan Operasi Terpenuhi (Rumus 1–16):</strong> Biaya Rp ${fmt(sim.grandTotalCostM, 2)} M/thn · Pendapatan Rp ${fmt(sim.revTotalM, 2)} M/thn · Biaya/TEU Rp ${fmt(sim.costPerTeu, 2)} jt.</span><span class="badge badge-teal">Layak Operasi</span></div>`
+        : sim.warnings.map(w => `<div class="alert-banner ${w.type === 'err' ? 'alert-err' : 'alert-warn'}"><span>${w.text}</span></div>`).join('');
+
+      document.getElementById('corridorVisualList').innerHTML = ['R1', 'R2', 'R3', 'R4'].map(id => {
+        const r = sim.results[id];
+        return `<div style="background:var(--bg-subtle); border:1px solid var(--border-soft); border-radius:10px; padding:10px 14px; margin-bottom:10px;"><div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;"><span><strong style="color:var(--navy);">${id} · ${r.meta.name}</strong> <span style="color:var(--text-muted);">(${r.meta.stops.join('–')})</span></span><span style="font-weight:700;">${r.active ? `${fmt(r.util, 1)}% slot · ${r.ships} kapal · ${fmt(r.transitDays, 2)} hr` : 'Non-Aktif'}</span></div><div class="progress-track"><div class="progress-fill" style="width:${r.active ? Math.min(100, r.util) : 0}%;"></div></div></div>`;
+      }).join('');
+
+      const colors = ['#0284C7', '#0D9488', '#F97316', '#6D28D9'];
+      document.getElementById('utilBarSvg').innerHTML = ['R1', 'R2', 'R3', 'R4'].map((id, i) => {
+        const u = sim.results[id].util, x = 65 + i * 145, h = Math.round((Math.min(100, u) / 100) * 105), y = 125 - h;
+        return `<rect x="${x}" y="20" width="76" height="105" rx="8" fill="#E2EDF5"/><rect x="${x}" y="${y}" width="76" height="${h}" rx="8" fill="${colors[i]}"/><text x="${x + 38}" y="${Math.max(15, y - 5)}" font-size="11.5" font-weight="800" fill="#132638" text-anchor="middle">${fmt(u, 1)}%</text><text x="${x + 38}" y="145" font-size="11.5" font-weight="700" fill="#486075" text-anchor="middle">${id} (${sim.results[id].vObj.code})</text>`;
+      }).join('');
+
+      const score = Math.min(100, Math.max(0, Math.round(
+        (sim.avgUtil / 39.53) * 28 +
+        (sim.avgBackUtil / 17.96) * 22 +
+        (sim.fulfillPct / 100) * 25 +
+        (12.2 / Math.max(5, sim.costPerTeu)) * 25
+      )));
+      const scoreBadgeEl = document.getElementById('balanceScoreBadge');
+      scoreBadgeEl.textContent = `Skor ${score}/100`;
+      scoreBadgeEl.style.cursor = 'pointer';
+      scoreBadgeEl.onclick = () => window.selectBalanceMetric('score');
+
+      document.getElementById('balanceGauges').innerHTML = `
+        <div onclick="window.selectBalanceMetric('util')" style="cursor:pointer; margin-bottom:14px; padding:8px 10px; border-radius:10px; background:${activeMetricKey === 'util' ? '#EFF6FF' : 'transparent'}; border:1px solid ${activeMetricKey === 'util' ? '#BAE6FD' : 'transparent'};"><div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:5px;"><span>Utilisasi Slot Berisi (KPI 3 · R1–R4)</span><span style="color:var(--navy);">${fmt(sim.avgUtil, 2)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, sim.avgUtil)}%;"></div></div></div>
+        <div onclick="window.selectBalanceMetric('backhaul')" style="cursor:pointer; margin-bottom:14px; padding:8px 10px; border-radius:10px; background:${activeMetricKey === 'backhaul' ? '#FFF7ED' : 'transparent'}; border:1px solid ${activeMetricKey === 'backhaul' ? '#FED7AA' : 'transparent'};"><div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; margin-bottom:5px;"><span>Rasio Muatan Balik / Utilisasi Balik (KPI 4)</span><span style="color:var(--orange-dark);">${fmt(sim.avgBackUtil, 2)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, sim.avgBackUtil)}%; background:linear-gradient(90deg,#F97316,#F59E0B);"></div></div></div>
+        <div id="balanceMetricDetail" style="padding:10px 12px; border-radius:10px; background:#F8FAFC; border:1px solid #E2E8F0; font-size:12px; line-height:1.55; color:#1E293B;">
+          ${activeMetricKey === 'backhaul'
+            ? `<strong>Rincian Utilisasi Arah Balik (KPI 4):</strong> Dihitung dari total TEU-nm arah barat dibagi kapasitas arah balik nominal (${fmt(sim.avgBackUtil, 2)}%). Penyesuaian backhaul aktif +${state.backhaulBoost}% dengan diskon tarif arah balik 40% pada Tabel D.4.`
+            : activeMetricKey === 'score'
+            ? `<strong>Rincian Skor Balance-Sea (${score}/100):</strong> Menggabungkan ketercapaian utilisasi slot (${fmt(sim.avgUtil, 2)}%), utilisasi balik (${fmt(sim.avgBackUtil, 2)}%), pemenuhan permintaan (${fmt(sim.fulfillPct, 1)}%), dan efisiensi biaya per TEU (Rp ${fmt(sim.costPerTeu, 2)} jt/TEU).`
+            : `<strong>Rincian Utilisasi Slot Berisi (KPI 3):</strong> Total TEU-nm terangkut (pergi + balik) dibagi kapasitas slot nominal seluruh koridor aktif (${fmt(sim.avgUtil, 2)}%). Total biaya tahunan: Rp ${fmt(sim.grandTotalCostM, 2)} M · Pendapatan: Rp ${fmt(sim.revTotalM, 2)} M · Kontribusi: ${sim.profitM >= 0 ? '+' : ''}Rp ${fmt(sim.profitM, 2)} M.`}
+        </div>
+      `;
+
+      document.getElementById('corridorTableBody').innerHTML = ['R1', 'R2', 'R3', 'R4'].map(id => {
+        const r = sim.results[id];
+        if (!r.active) return `<tr><td><strong>${id}</strong></td><td>${r.meta.name}</td><td colspan="7" style="color:var(--text-muted);">Koridor Non-Aktif</td></tr>`;
+        return `<tr><td><span class="badge badge-sea">${id}</span></td><td><strong>${r.meta.name}</strong><br><span style="font-size:12px; color:var(--text-secondary);">${r.meta.stops.join('–')}</span></td><td>${r.vObj.name} (${r.ships} unit)</td><td>${fmt(r.cfg.speed, 1)} kn</td><td>${r.cfg.freq}x / mgg</td><td><span class="badge ${r.transitDays > 14.5 ? 'badge-amber' : 'badge-teal'}">${fmt(r.transitDays, 2)} hari</span></td><td class="text-right"><strong style="color:var(--navy);">${fmt(r.util, 2)}%</strong></td><td class="text-right">${fmtInt(r.annualFuel)} ton</td><td class="text-right"><strong style="color:var(--teal);">${fmtInt(r.annualCo2)} ton</strong></td></tr>`;
+      }).join('');
+    }
+
+    function renderSelectedRouteBanner(rKey) {
+      const box = document.getElementById('selectedRouteInfoBox');
+      if (!box) return;
+      box.style.animation = 'none';
+      void box.offsetWidth;
+      box.style.animation = 'popIn 0.2s ease';
+
+      if (rKey === 'ALL') {
+        box.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-sea">Semua Rute Aktif (R1–R4)</span>
+              <strong style="font-size:14.5px; color:var(--navy); margin-left:6px;">Jaringan Pendulum Terpadu — 9 Pelabuhan &amp; 4 Koridor</strong>
+              <div style="font-size:12.4px; color:var(--text-secondary); margin-top:4px;">
+                Menampilkan seluruh lintasan layanan <strong>R1 (Utama Timur)</strong>, <strong>R2 (Barat–Tengah)</strong>, <strong>R3 (Pengumpan Nusa Tenggara)</strong>, dan <strong>R4 (Pengumpan Sulawesi–Maluku)</strong>. Klik salah satu tombol koridor di atas untuk menyorot rute spesifiknya.
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <span class="badge badge-teal">R1: 2.435 nm</span>
+              <span class="badge badge-sea">R2: 905 nm</span>
+              <span class="badge badge-orange">R3: 840 nm</span>
+              <span class="badge badge-purple">R4: 695 nm</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const meta = ROUTES_R1_R4[rKey];
+      const cfg = state.corridors[rKey];
+      const vObj = VESSELS[cfg.type];
+      const firstStop = meta.stops[0];
+      const lastStop = meta.stops[meta.stops.length - 1];
+      const badgeMap = { R1: 'badge-teal', R2: 'badge-sea', R3: 'badge-orange', R4: 'badge-purple' };
+
+      box.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
+          <div style="flex:1; min-width:260px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="badge ${badgeMap[rKey] || 'badge-sea'}">${meta.code}</span>
+              <strong style="font-size:15px; color:var(--navy);">${meta.code} — ${meta.name}</strong>
+              <span class="badge badge-neutral">Jarak 1 Arah: ${fmtInt(meta.distOneWay)} nm</span>
+              <span class="badge ${cfg.active ? 'badge-teal' : 'badge-amber'}">${cfg.active ? `Alokasi Aktif: ${vObj.name} (${fmt(cfg.speed, 1)} kn, ${cfg.freq}x/mgg)` : 'Non-Aktif di Simulasi'}</span>
+            </div>
+            <p style="margin:6px 0 8px; font-size:12.5px; color:var(--text-secondary);">${meta.note}</p>
+            <div class="stop-chain" style="margin:4px 0 0;">
+              ${meta.stops.map((c, idx) => {
+                const p = PORTS[c];
+                let cls = 'stop-pill';
+                if (['TKU', 'TSM', 'BNR'].includes(c)) cls += ' hub';
+                if (p.is3TP) cls += ' p3tp';
+                return `<span class="${cls}" style="cursor:pointer;" onclick="playPriwing('priwing'); inspectPort('${c}')">${c} (${p.name})</span>${idx < meta.stops.length - 1 ? '<span class="stop-arrow">→</span>' : ''}`;
+              }).join('')}
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+            <button type="button" class="btn-sm" onclick="playPriwing('priwing'); sendToBooking('${firstStop}','${lastStop}')">Pesan Rute ${firstStop} → ${lastStop} →</button>
+            <button type="button" class="btn-sm btn-navy" onclick="playPriwing('priwing'); inspectPort('${lastStop}')">Lihat Profil ${lastStop} (${PORTS[lastStop].name})</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterMapRoute(rKey) {
+      currentMapFilter = rKey;
+      document.querySelectorAll('[data-mapfilter]').forEach(b => b.classList.toggle('active', b.dataset.mapfilter === rKey));
+      ['R1', 'R2', 'R3', 'R4'].forEach(cid => {
+        const el = document.getElementById(`map-line-${cid}`);
+        if (el) el.style.opacity = (rKey === 'ALL' || rKey === cid) ? '1' : '0.16';
+      });
+      renderSelectedRouteBanner(rKey);
+      if (rKey !== 'ALL' && ROUTES_R1_R4[rKey]) {
+        const focusPort = ROUTES_R1_R4[rKey].stops[ROUTES_R1_R4[rKey].stops.length - 1];
+        inspectPort(focusPort);
+      }
+    }
+
+    function inspectPort(code) {
+      const p = PORTS[code]; if (!p) return;
+      document.getElementById('portCardClassBadge').textContent = p.cls;
+      document.getElementById('portCardCode').textContent = `Kode: ${p.code}`;
+      document.getElementById('portCardName').textContent = `${p.code} — ${p.name}`;
+      document.getElementById('portCardDesc').textContent = p.desc;
+      document.getElementById('portCardSpecs').innerHTML = `
+        <div class="spec-row"><span>Status Wilayah Prioritas 3TP</span><strong>${p.is3TP ? 'Ya (Standar Pemenuhan ≥ 95%)' : 'Tidak (Standar Pemenuhan ≥ 90%)'}</strong></div>
+        <div class="spec-row"><span>Produktivitas Bongkar Muat</span><strong>${p.prod} TEU / jam</strong></div>
+        <div class="spec-row"><span>Izin Pindah Muatan (Transshipment)</span><strong>${p.yardMax ? `Ya (Batas Lahan ${p.yardMax} TEU/mgg)` : 'Tidak Diizinkan'}</strong></div>
+        <div class="spec-row"><span>Singgah Minimum</span><strong>Min. ${p.minCall}x / minggu</strong></div>
+        <div class="spec-row"><span>Waktu Standar Sandar (S / M / L)</span><strong>${BERTH_HOURS.S[code]}j / ${BERTH_HOURS.M[code]}j / ${BERTH_HOURS.L[code] ? BERTH_HOURS.L[code] + 'j' : 'Dilarang (Dangkal)'}</strong></div>
+      `;
+    }
+
+    function renderPortsTableD1() {
+      document.getElementById('tablePortsD1Body').innerHTML = PORT_CODES.map(code => {
+        const p = PORTS[code], destDef = code === 'TKU' ? 'BNR' : 'TKU';
+        return `<tr><td><strong>${p.code}</strong></td><td><strong>${p.name}</strong></td><td>${p.cls}</td><td class="text-center">${p.is3TP ? '<span class="badge badge-orange">Ya (≥ 95%)</span>' : '<span class="badge badge-neutral">Tidak</span>'}</td><td class="text-right">${p.prod} TEU/jam</td><td class="text-center">${p.yardMax ? '<span class="badge badge-teal">Ya</span>' : 'Tidak'}</td><td class="text-right">${p.yardMax ? `${p.yardMax} TEU/mgg` : '—'}</td><td class="text-center"><strong>${p.minCall}x / mgg</strong></td><td class="text-center"><button type="button" class="btn-sm" onclick="playPriwing('priwing'); sendToBooking('${destDef}','${code}')">Kirim ke ${code}</button></td></tr>`;
+      }).join('');
+    }
+
+    function getValidRouteOptions(orig, dest) {
+      const opts = [];
+      Object.values(ROUTES_R1_R4).forEach(r => {
+        const i1 = r.stops.indexOf(orig), i2 = r.stops.indexOf(dest);
+        if (i1 !== -1 && i2 !== -1 && i1 !== i2) {
+          const stops = i2 > i1 ? r.stops.slice(i1, i2 + 1) : r.stops.slice(i2, i1 + 1).reverse();
+          opts.push({ id: r.code, label: `${r.code} — ${r.name} (Langsung tanpa pindah kapal)`, isDirect: true, hub: null, stops });
+        }
+      });
+      const seen = new Set();
+      ['BNR', 'TSM', 'KRT'].forEach(hub => {
+        if (hub === orig || hub === dest) return;
+        const l1s = [], l2s = [];
+        Object.values(ROUTES_R1_R4).forEach(r => {
+          const a = r.stops.indexOf(orig), h = r.stops.indexOf(hub), b = r.stops.indexOf(dest);
+          if (a !== -1 && h !== -1 && a !== h) l1s.push({ r, stops: h > a ? r.stops.slice(a, h + 1) : r.stops.slice(h, a + 1).reverse() });
+          if (h !== -1 && b !== -1 && h !== b) l2s.push({ r, stops: b > h ? r.stops.slice(h, b + 1) : r.stops.slice(b, h + 1).reverse() });
+        });
+        l1s.forEach(l1 => l2s.forEach(l2 => {
+          if (l1.r.code === l2.r.code) return;
+          const key = `${l1.r.code}-${hub}-${l2.r.code}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          opts.push({ id: key, label: `${l1.r.code} + ${l2.r.code} (Transit Pindah Kapal di ${hub} — ${PORTS[hub].name})`, isDirect: false, hub, stops: [...l1.stops, ...l2.stops.slice(1)] });
+        }));
+      });
+      return opts;
+    }
+
+    let bkState = {
+      commodity: 'logistik kebutuhan pokok 3TP',
+      orig: 'TKU',
+      dest: 'BNR',
+      routeOpt: 'R2',
+      vesselType: 'M',
+      vesselSpeed: '12.0',
+      freq: '1'
+    };
+
+    function initBookingForm() {
+      renderCustomSelect('cs_commodity', {
+        value: bkState.commodity,
+        items: [
+          { value: 'Barang & Konsumsi & Ritel', label: 'Barang & Konsumsi & Ritel (20ft Laden)' },
+          { value: 'Material konstruksi & industri', label: 'Material konstruksi & industri (20ft Laden)' },
+          { value: 'hasil kebun & perikanan', label: 'hasil kebun & perikanan (20ft Laden)' },
+          { value: 'logistik kebutuhan pokok 3TP', label: 'logistik kebutuhan pokok 3TP (20ft Laden)' }
+        ],
+        onChange: val => { bkState.commodity = val; runBookingSim(); }
+      });
+
+      renderCustomSelect('cs_origin', {
+        value: bkState.orig,
+        items: PORT_CODES.map(c => ({ value: c, label: `${c} — ${PORTS[c].name}${PORTS[c].is3TP ? ' [3TP]' : ''}` })),
+        onChange: val => { bkState.orig = val; onBookingOriginChange(); }
+      });
+
+      renderCustomSelect('cs_freq', {
+        value: bkState.freq,
+        items: [
+          { value: '1', label: '1 Putaran / Minggu (Reguler)' },
+          { value: '2', label: '2 Putaran / Minggu (Frekuensi Tinggi)' }
+        ],
+        onChange: val => { bkState.freq = val; runBookingSim(); }
+      });
+
+      renderCustomSelect('cs_vesselType', {
+        value: bkState.vesselType,
+        items: [
+          { value: 'S', label: 'Kapal Tipe S — Pengumpan Kecil (100 TEU | Maks 12 kn)' },
+          { value: 'M', label: 'Kapal Tipe M — Pengumpan Menengah (250 TEU | Maks 14 kn)' },
+          { value: 'L', label: 'Kapal Tipe L — Kapal Utama (500 TEU | Maks 16 kn)' }
+        ],
+        onChange: val => { bkState.vesselType = val; onBookingVesselChange(); }
+      });
+
+      onBookingOriginChange('BNR');
+      onBookingVesselChange('12.0');
+    }
+
+    function onBookingOriginChange(preferredDest = null) {
+      const orig = bkState.orig;
+      const directDests = Object.keys(TARIFF_D4[orig] || {});
+      const otherDests = PORT_CODES.filter(c => c !== orig && !directDests.includes(c));
+      const items = [];
+      directDests.forEach(c => {
+        items.push({ group: 'Pasangan Tarif Resmi Langsung (Tabel D.4)', value: c, label: `${c} — ${PORTS[c].name}${PORTS[c].is3TP ? ' [3TP]' : ''} (Rp ${fmt(TARIFF_D4[orig][c], 1)} jt/TEU)` });
+      });
+      otherDests.forEach(c => {
+        items.push({ group: 'Rute Lintas Cabang via Hub Transit', value: c, label: `${c} — ${PORTS[c].name}${PORTS[c].is3TP ? ' [3TP]' : ''}` });
+      });
+
+      const nextDest = (preferredDest && preferredDest !== orig) ? preferredDest : (directDests[0] || otherDests[0]);
+      bkState.dest = nextDest;
+      renderCustomSelect('cs_dest', {
+        value: nextDest,
+        items,
+        onChange: val => { bkState.dest = val; onBookingDestChange(); }
+      });
+      onBookingDestChange();
+    }
+
+    function onBookingDestChange() {
+      const orig = bkState.orig, dest = bkState.dest;
+      document.getElementById('badgeOrigCls').textContent = PORTS[orig].cls;
+      document.getElementById('badgeDestCls').textContent = PORTS[dest].cls;
+      const opts = getValidRouteOptions(orig, dest);
+      const nextRoute = opts.some(o => o.id === bkState.routeOpt) ? bkState.routeOpt : (opts[0]?.id || '');
+      bkState.routeOpt = nextRoute;
+      renderCustomSelect('cs_routeOpt', {
+        value: nextRoute,
+        items: opts.map(o => ({ value: o.id, label: o.label })),
+        onChange: val => { bkState.routeOpt = val; runBookingSim(); }
+      });
+      runBookingSim();
+    }
+
+    function onBookingVesselChange(preferredSpeed = null) {
+      const vType = bkState.vesselType, vObj = VESSELS[vType];
+      const nextSp = (preferredSpeed && vObj.seaFuel[Number(preferredSpeed).toFixed(1)]) ? Number(preferredSpeed).toFixed(1) : vObj.speeds[1].toFixed(1);
+      bkState.vesselSpeed = nextSp;
+      renderCustomSelect('cs_vesselSpeed', {
+        value: nextSp,
+        items: vObj.speeds.map(sp => {
+          const k = sp.toFixed(1);
+          return { value: k, label: `${fmt(sp, 1)} kn (BBM Laut ${fmt(vObj.seaFuel[k], 2)} t/hr | Sandar ${fmt(vObj.berthFuel, 1)} t/hr)` };
+        }),
+        onChange: val => { bkState.vesselSpeed = val; runBookingSim(); }
+      });
+
+      const maxCap = vObj.effCap;
+      document.getElementById('lblVolCap').textContent = `Maks. ${maxCap} TEU (95% dari ${vObj.cap} TEU)`;
+      const inpV = document.getElementById('inpVol'), rngV = document.getElementById('rngVol');
+      inpV.max = maxCap; rngV.max = maxCap;
+      let cur = Math.min(maxCap, Math.max(1, parseInt(inpV.value, 10) || maxCap));
+      inpV.value = cur; rngV.value = cur;
+      runBookingSim();
+    }
+
+    function syncVolFromInput() {
+      const maxCap = VESSELS[bkState.vesselType].effCap;
+      let v = Math.min(maxCap, Math.max(1, parseInt(document.getElementById('inpVol').value, 10) || 1));
+      document.getElementById('inpVol').value = v; document.getElementById('rngVol').value = v;
+      runBookingSim();
+    }
+
+    function syncVolFromRange() {
+      document.getElementById('inpVol').value = document.getElementById('rngVol').value;
+      runBookingSim();
+    }
+
+    function runBookingSim() {
+      const shipper = (document.getElementById('inpShipperName').value || 'Pemesan Kargo').trim();
+      const picName = (document.getElementById('inpPicName').value || 'Triana Amanda').trim();
+      const picRole = (document.getElementById('inpPicRole').value || 'Penanggung Jawab Pengiriman').trim();
+      const picContact = (document.getElementById('inpPicContact').value || '-').trim();
+      const commodity = bkState.commodity;
+      const orig = bkState.orig, dest = bkState.dest;
+      const vType = bkState.vesselType, vObj = VESSELS[vType];
+      const speed = parseFloat(bkState.vesselSpeed), spKey = speed.toFixed(1);
+      const freq = parseInt(bkState.freq, 10);
+      const vol = Math.min(vObj.effCap, Math.max(1, parseInt(document.getElementById('inpVol').value, 10) || 1));
+
+      const opts = getValidRouteOptions(orig, dest);
+      const chosen = opts.find(o => o.id === bkState.routeOpt) || opts[0];
+      const stops = chosen.stops;
+      const rMode = document.getElementById('badgeRouteMode');
+      rMode.textContent = chosen.isDirect ? 'Rute Langsung' : `Transit di ${chosen.hub}`;
+      rMode.className = `badge ${chosen.isDirect ? 'badge-teal' : 'badge-orange'}`;
+
+      let distNm = 0; const legs = [];
+      for (let i = 0; i < stops.length - 1; i++) {
+        const d = DIST_MATRIX[stops[i]][stops[i + 1]];
+        distNm += d; legs.push(`${stops[i]}–${stops[i + 1]} (${fmtInt(d)} nm)`);
+      }
+      const invalidTRB = (vType === 'L' && stops.includes('TRB'));
+      let berthHours = 0; const berthArr = [];
+      stops.forEach(p => {
+        const bh = BERTH_HOURS[vType][p];
+        if (bh !== null && bh !== undefined) { berthHours += bh; berthArr.push(`${p}: ${bh}j`); } else berthArr.push(`${p}: N/A`);
+      });
+
+      const sailHours = distNm / speed, totalHours = sailHours + berthHours, totalDays = totalHours / 24, overSla = totalDays > 14.5;
+      const seaRate = vObj.seaFuel[spKey];
+      const vesselFuel = (sailHours / 24) * seaRate + (berthHours / 24) * vObj.berthFuel;
+      const vesselCo2 = vesselFuel * 3.114;
+      const userCo2Kg = vesselCo2 * (vol / vObj.effCap) * 1000;
+      const intensity = userCo2Kg / (vol * DIST_MATRIX[orig][dest] * 1.852);
+
+      const west = isWestbound(orig, dest);
+      let unitTariff;
+      if (TARIFF_D4[orig] && TARIFF_D4[orig][dest] !== undefined) {
+        unitTariff = TARIFF_D4[orig][dest];
+      } else {
+        const rawEast = 2.0 + 0.00909 * DIST_MATRIX[orig][dest];
+        unitTariff = Number((west ? rawEast * 0.6 : rawEast).toFixed(2));
+      }
+      const totalTariff = unitTariff * vol;
+
+      const warnBox = document.getElementById('bkWarningBox'), btnBook = document.getElementById('btnCreateBooking'), stBadge = document.getElementById('bkStatusBadge');
+      if (invalidTRB) {
+        warnBox.style.display = 'flex';
+        document.getElementById('bkWarningText').textContent = 'Kapal Tipe L dilarang sandar di Pelabuhan Teluk Rimba (TRB) karena alur dangkal. Pilih Kapal Tipe S atau M.';
+        btnBook.disabled = true; stBadge.textContent = 'Armada Tidak Sesuai'; stBadge.className = 'badge badge-red';
+      } else if (overSla) {
+        warnBox.style.display = 'flex'; warnBox.className = 'alert-banner alert-warn';
+        document.getElementById('bkWarningText').textContent = `Waktu tempuh 1 arah (${fmt(totalDays, 2)} hari) melebihi batas 14,5 hari.`;
+        btnBook.disabled = false; stBadge.textContent = 'Melebihi 14,5 Hr'; stBadge.className = 'badge badge-amber';
+      } else {
+        warnBox.style.display = 'none'; btnBook.disabled = false; stBadge.textContent = 'Memenuhi Standar Layanan'; stBadge.className = 'badge badge-teal';
+      }
+
+      document.getElementById('bkKpiCost').textContent = `Rp ${fmt(totalTariff, 2)} jt`;
+      document.getElementById('bkKpiUnit').textContent = `Tarif D.4: Rp ${fmt(unitTariff, 2)} jt / TEU`;
+      const dBadge = document.getElementById('bkKpiDir');
+      dBadge.textContent = west ? 'Arah Balik (Diskon 40%)' : 'Arah Pergi (Timur)';
+      dBadge.className = `badge ${west ? 'badge-orange' : 'badge-sea'}`;
+      document.getElementById('bkKpiTime').textContent = `${fmt(totalDays, 2)} hari`;
+      document.getElementById('bkKpiTimeSub').textContent = `${fmt(totalHours, 1)} jam (${fmt(sailHours, 1)}j layar + ${fmtInt(berthHours)}j sandar)`;
+      const tBadge = document.getElementById('bkKpiSla');
+      tBadge.textContent = overSla ? 'Melebihi 14,5 hr' : 'Aman ≤ 14,5 hr';
+      tBadge.className = `badge ${overSla ? 'badge-amber' : 'badge-teal'}`;
+      document.getElementById('bkKpiDist').textContent = `${fmtInt(distNm)} nm`;
+      document.getElementById('bkKpiKm').textContent = `${fmt(distNm * 1.852, 1)} km laut`;
+      document.getElementById('bkKpiLegs').textContent = `${stops.length - 1} Ruas Pelayaran`;
+      document.getElementById('bkKpiCo2').textContent = `${fmtInt(userCo2Kg)} kg CO₂`;
+      document.getElementById('bkKpiInt').textContent = `${fmt(intensity, 3)} kg CO₂ / TEU-km`;
+
+      document.getElementById('bkStopChain').innerHTML = stops.map((c, idx) => {
+        const p = PORTS[c]; let cls = 'stop-pill';
+        if (['TKU', 'TSM', 'BNR'].includes(c)) cls += ' hub';
+        if (p.is3TP) cls += ' p3tp';
+        return `<span class="${cls}">${c} (${p.name})</span>${idx < stops.length - 1 ? '<span class="stop-arrow">→</span>' : ''}`;
+      }).join('');
+
+      document.getElementById('bkRouteNote').textContent = chosen.isDirect
+        ? `Pelayaran langsung pada ${chosen.label.split(' (')[0]} melalui ruas: ${legs.join(', ')}.`
+        : `Pelayaran terhubung dengan alih muat di ${PORTS[chosen.hub].name} (${chosen.hub}) — batas lahan transit ${PORTS[chosen.hub].yardMax} TEU/minggu.`;
+
+      document.getElementById('bkDetailSpecs').innerHTML = `
+        <div class="spec-row"><span>Perusahaan &amp; Penanggung Jawab</span><strong>${shipper} • ${picName} (${picRole})</strong></div>
+        <div class="spec-row"><span>Muatan &amp; Volume</span><strong>${vol} TEU (${commodity})</strong></div>
+        <div class="spec-row"><span>Armada &amp; Kapasitas Efektif (95%)</span><strong>${vObj.name} • Efektif ${vObj.effCap} TEU</strong></div>
+        <div class="spec-row"><span>Kecepatan &amp; Konsumsi BBM Kapal</span><strong>${fmt(speed, 1)} kn • ${fmt(seaRate, 2)} t/hr laut | ${fmt(vObj.berthFuel, 1)} t/hr sandar</strong></div>
+        <div class="spec-row"><span>Rincian Waktu Berlayar</span><strong>${fmt(sailHours, 2)} jam (${fmt(sailHours / 24, 2)} hari) untuk ${fmtInt(distNm)} nm</strong></div>
+        <div class="spec-row"><span>Rincian Waktu Standar Sandar</span><strong>${invalidTRB ? 'Tidak valid di TRB' : `${fmt(berthHours, 1)} jam [${berthArr.join(', ')}]`}</strong></div>
+        <div class="spec-row"><span>Total Waktu Tempuh 1 Arah</span><strong style="color:var(--navy);">${invalidTRB ? 'Tidak valid' : `${fmt(totalHours, 2)} jam (${fmt(totalDays, 2)} hari) • ${freq}x/mgg`}</strong></div>
+        <div class="spec-row"><span>Konsumsi BBM &amp; Emisi CO₂ Kapal</span><strong>${fmt(vesselFuel, 2)} ton BBM • ${fmt(vesselCo2, 2)} ton CO₂ total kapal</strong></div>
+        <div class="spec-row"><span>Alokasi Jejak Emisi Muatan Anda</span><strong style="color:var(--navy);">${fmtInt(userCo2Kg)} kg CO₂ (${fmt(intensity, 3)} kg/TEU-km)</strong></div>
+        <div class="spec-row"><span>Total Tarif Angkutan (Tabel D.4)</span><strong style="color:var(--orange-dark);">Rp ${fmt(unitTariff, 2)} jt/TEU × ${vol} TEU = Rp ${fmt(totalTariff, 2)} jt</strong></div>
+      `;
+
+      latestBookingSnap = { shipper, picName, picRole, picContact, commodity, orig, dest, routeLabel: chosen.label, stops, vesselCode: vType, vesselName: vObj.name, speed, freq, vol, totalTariff, distNm, sailHours, berthHours, totalDays, userCo2Kg: Math.round(userCo2Kg), intensity, unitTariff, isWest: west };
+    }
+
+    function resetBookingSim() {
+      document.getElementById('inpShipperName').value = 'PT Nusantara Logistik Mandiri';
+      document.getElementById('inpPicName').value = 'Triana Amanda';
+      document.getElementById('inpPicRole').value = 'Supply Chain & Cargo Manager';
+      document.getElementById('inpPicContact').value = 'triana.amanda@nusantaralogistik.co.id';
+      bkState.commodity = 'logistik kebutuhan pokok 3TP';
+      bkState.orig = 'TKU';
+      bkState.vesselType = 'M';
+      bkState.freq = '1';
+      document.getElementById('inpVol').value = '237';
+      renderCustomSelect('cs_commodity', { ...cselectRegistry.cs_commodity, value: bkState.commodity });
+      renderCustomSelect('cs_origin', { ...cselectRegistry.cs_origin, value: bkState.orig });
+      renderCustomSelect('cs_vesselType', { ...cselectRegistry.cs_vesselType, value: bkState.vesselType });
+      renderCustomSelect('cs_freq', { ...cselectRegistry.cs_freq, value: bkState.freq });
+      onBookingOriginChange('BNR');
+      onBookingVesselChange('12.0');
+    }
+
+    function sendToBooking(orig, dest) {
+      bkState.orig = orig;
+      renderCustomSelect('cs_origin', { ...cselectRegistry.cs_origin, value: orig });
+      onBookingOriginChange(dest);
+      switchTab('tab-booking');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function createOrderBooking() {
+      if (!latestBookingSnap) return;
+      const now = new Date(), resi = `KPNB-2027-${Math.floor(1000 + Math.random() * 9000)}`, ts = formatIdTime(now);
+      ordersList.unshift({ resi, timestamp: ts, ...latestBookingSnap, currentStopIdx: 0 });
+      selectedResi = resi; lastCreatedResi = resi;
+      document.getElementById('navBookingBadge').textContent = ordersList.length;
+      document.getElementById('toastTitle').textContent = `Pesanan Berhasil Dibuat (${resi})`;
+      document.getElementById('toastSub').textContent = `${latestBookingSnap.shipper} • PIC: ${latestBookingSnap.picName}`;
+      document.getElementById('toastBox').classList.add('show');
+      triggerInvoiceThankYou(resi, latestBookingSnap.shipper);
+    }
+
+    function goToTrackingFromToast() {
+      playPriwing('tap');
+      document.getElementById('toastBox').classList.remove('show');
+      if (lastCreatedResi) selectedResi = lastCreatedResi;
+      switchTab('tab-tracking');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getOrderPortStatus(o) {
+      const c = o.stops[o.currentStopIdx];
+      if (o.currentStopIdx === 0) return `Di Pelabuhan Asal ${c} (${PORTS[c].name}) — Proses Muat`;
+      if (o.currentStopIdx === o.stops.length - 1) return `Tiba di Tujuan ${c} (${PORTS[c].name}) — Selesai Bongkar`;
+      return `Sandar di Pelabuhan Transit ${c} (${PORTS[c].name})`;
+    }
+
+    function searchResi() {
+      const q = (document.getElementById('inpSearchResi').value || '').trim().toLowerCase();
+      if (!q) return;
+      const found = ordersList.find(o =>
+        o.resi.toLowerCase().includes(q) ||
+        (o.shipper || '').toLowerCase().includes(q) ||
+        (o.picName || '').toLowerCase().includes(q)
+      );
+      if (found) { selectedResi = found.resi; renderOrdersTable(); renderTrackingDetail(found.resi); }
+    }
+
+    function renderTrackingDetail(resiCode) {
+      const o = ordersList.find(x => x.resi === resiCode) || ordersList[0];
+      if (!o) return;
+      const curCode = o.stops[o.currentStopIdx], curPort = PORTS[curCode], isDone = o.currentStopIdx === o.stops.length - 1;
+      const bHour = BERTH_HOURS[o.vesselCode][curCode] || 18;
+      const tariffVal = o.totalTariff !== undefined ? o.totalTariff : (o.totalCost || 0);
+      document.getElementById('trkResiHeading').textContent = `Kode Booking / Resi: ${o.resi}`;
+      document.getElementById('trkMetaSub').textContent = `${o.timestamp} • ${o.shipper} (PIC: ${o.picName || '-'})`;
+      const badge = document.getElementById('trkStatusBadge');
+      badge.textContent = isDone ? 'Selesai • Tiba di Tujuan' : (o.currentStopIdx === 0 ? 'Muat di Pelabuhan Asal' : 'Dalam Pelayaran / Sandar Transit');
+      badge.className = `badge ${isDone ? 'badge-teal' : (o.currentStopIdx === 0 ? 'badge-sea' : 'badge-orange')}`;
+      document.getElementById('trkLocationBanner').innerHTML = `<span><strong>Lokasi Barang Saat Ini:</strong> Pelabuhan <strong>${curCode} — ${curPort.name} (${curPort.cls})</strong> · ${getOrderPortStatus(o)} (Standar sandar: <strong>${bHour} jam</strong>).</span>`;
+      const btnNext = document.getElementById('btnAdvanceStage');
+      btnNext.disabled = isDone; btnNext.textContent = isDone ? '✓ Kargo Telah Tiba di Tujuan' : 'Simulasikan Tahap Berikutnya →';
+
+      document.getElementById('trkStepper').innerHTML = o.stops.map((code, idx) => {
+        const p = PORTS[code], bh = BERTH_HOURS[o.vesselCode][code] || 18;
+        let cls = '', dot = idx + 1, desc = 'Menunggu kedatangan kapal';
+        if (idx < o.currentStopIdx) { cls = 'done'; dot = '✓'; desc = idx === 0 ? `Selesai muat & berangkat dari ${code} (${bh} jam)` : `Selesai sandar/transit di ${code} (${bh} jam)`; }
+        else if (idx === o.currentStopIdx) {
+          cls = isDone ? 'done' : 'current'; dot = isDone ? '✓' : '●';
+          desc = idx === 0 ? `POSISI SAAT INI: Muat kontainer di ${code} (${p.name}).` : (isDone ? `TUJUAN TERCAPAI: Bongkar di ${code} (${p.name}).` : `POSISI SAAT INI: Sandar di ${code} (${p.name}) — estimasi sandar ${bh} jam.`);
+        }
+        return `<div class="step-item ${cls}"><div class="step-col"><div class="step-dot">${dot}</div>${idx < o.stops.length - 1 ? '<div class="step-line"></div>' : ''}</div><div class="step-box"><div style="display:flex; justify-content:space-between; gap:8px;"><strong style="font-size:13px;">${code} — ${p.name} ${p.is3TP ? '[3TP]' : ''}</strong><span class="badge badge-neutral">${p.cls}</span></div><div style="font-size:12px; color:var(--text-secondary); margin-top:3px;">${desc}</div></div></div>`;
+      }).join('');
+
+      document.getElementById('trkDocSpecs').innerHTML = `
+        <div class="spec-row"><span>Nomor Invoice</span><strong>INV-${o.resi}</strong></div>
+        <div class="spec-row"><span>Kode Booking / Resi</span><strong>${o.resi}</strong></div>
+        <div class="spec-row"><span>Tanggal &amp; Jam Pemesanan</span><strong>${o.timestamp}</strong></div>
+        <div class="spec-row"><span>Perusahaan / Pemesan</span><strong>${o.shipper}</strong></div>
+        <div class="spec-row"><span>Penanggung Jawab (PIC)</span><strong>${o.picName || '-'} (${o.picRole || 'PIC'})</strong></div>
+        <div class="spec-row"><span>Kontak PIC</span><strong>${o.picContact || '-'}</strong></div>
+        <div class="spec-row"><span>Jenis Muatan</span><strong>${o.commodity}</strong></div>
+        <div class="spec-row"><span>Rute Asal → Tujuan</span><strong>${o.orig} (${PORTS[o.orig].name}) → ${o.dest} (${PORTS[o.dest].name})</strong></div>
+        <div class="spec-row"><span>Koridor Layanan</span><strong>${o.routeLabel}</strong></div>
+        <div class="spec-row"><span>Armada &amp; Kecepatan</span><strong>${o.vesselName} • ${fmt(o.speed, 1)} kn (${o.freq}x/mgg)</strong></div>
+        <div class="spec-row"><span>Volume Kontainer</span><strong>${o.vol} TEU (Laden 20ft)</strong></div>
+        <div class="spec-row"><span>Jarak &amp; Waktu Tempuh</span><strong>${fmtInt(o.distNm)} nm • ${fmt(o.totalDays, 2)} hari</strong></div>
+        <div class="spec-row"><span>Jejak Emisi CO₂ Muatan</span><strong>${fmtInt(o.userCo2Kg)} kg CO₂ (${fmt(o.intensity, 3)} kg/TEU-km)</strong></div>
+        <div class="spec-row"><span>Total Tarif Angkutan</span><strong style="color:var(--orange-dark); font-size:15px;">Rp ${fmt(tariffVal, 2)} juta</strong></div>
+      `;
+    }
+
+    function advanceTrackingStage() {
+      const o = ordersList.find(x => x.resi === selectedResi);
+      if (o && o.currentStopIdx < o.stops.length - 1) { o.currentStopIdx += 1; renderOrdersTable(); renderTrackingDetail(o.resi); }
+    }
+
+    function renderOrdersTable() {
+      document.getElementById('navBookingBadge').textContent = ordersList.length;
+      document.getElementById('trkTotalOrdersBadge').textContent = `${ordersList.length} Pesanan Tercatat`;
+      document.getElementById('trkOrdersTableBody').innerHTML = ordersList.map(o => {
+        const done = o.currentStopIdx === o.stops.length - 1;
+        const bCls = done ? 'badge-teal' : (o.currentStopIdx === 0 ? 'badge-sea' : 'badge-orange');
+        const tariffVal = o.totalTariff !== undefined ? o.totalTariff : (o.totalCost || 0);
+        return `<tr style="${o.resi === selectedResi ? 'background:#FFFBF5;' : ''}"><td><strong>${o.resi}</strong></td><td style="font-size:12px;">${o.timestamp}</td><td><strong>${o.shipper}</strong><br><span style="font-size:11.5px; color:var(--text-secondary);">PIC: ${o.picName || '-'} (${o.picRole || 'PIC'})</span></td><td><strong>${o.orig} → ${o.dest}</strong><br><span style="font-size:11.5px; color:var(--text-secondary);">${o.routeLabel.split(' (')[0]}</span></td><td>Tipe ${o.vesselCode} (${fmt(o.speed, 1)} kn)</td><td class="text-center"><strong>${o.vol} TEU</strong></td><td class="text-right"><strong style="color:var(--orange-dark);">Rp ${fmt(tariffVal, 2)} jt</strong></td><td><span class="badge ${bCls}">${getOrderPortStatus(o)}</span></td><td class="text-center" style="white-space:nowrap;"><button type="button" class="btn-sm" onclick="playPriwing('priwing'); selectedResi='${o.resi}'; renderOrdersTable(); renderTrackingDetail('${o.resi}');">Detail Resi</button> <button type="button" class="btn-sm btn-navy" onclick="openInvoiceModal('${o.resi}')">Invoice PDF</button></td></tr>`;
+      }).join('');
+    }
+
+    function openInvoiceModal(resiCode) {
+      const o = ordersList.find(x => x.resi === resiCode) || ordersList[0];
+      if (!o) return;
+      selectedResi = o.resi;
+      renderOrdersTable();
+      renderTrackingDetail(o.resi);
+      triggerInvoiceThankYou(o.resi, o.shipper);
+
+      const tariffVal = o.totalTariff !== undefined ? o.totalTariff : (o.totalCost || 0);
+      const unitRate = o.unitTariff || Number((tariffVal / Math.max(1, o.vol)).toFixed(2));
+      const west = o.isWest !== undefined ? o.isWest : isWestbound(o.orig, o.dest);
+      const invCode = `INV-${o.resi}`;
+      const picName = o.picName || 'Triana Amanda';
+      const picRole = o.picRole || 'Penanggung Jawab Pemesanan';
+      const picContact = o.picContact || '-';
+
+      document.getElementById('invoiceSheetContent').innerHTML = `
+        <div class="invoice-head">
+          <div>
+            <span class="badge badge-orange">INVOICE RESMI PENGIRIMAN KONTAINER</span>
+            <h2 style="margin:8px 0 2px; font-size:21px; color:var(--navy);">Balance-Sea</h2>
+            <div style="font-size:12.2px; color:var(--text-secondary);">Konsorsium Pelayaran Nusantara Bahari • Layanan Pendulum R1–R4</div>
+            <div style="font-size:11.8px; color:var(--text-muted); margin-top:2px;">Pusat Operasi Maritim: TKU – TSM – BNR • Billing &amp; Dispatch KPNB</div>
+          </div>
+          <div style="text-align:right; font-size:12.4px;">
+            <div style="font-size:13.5px; font-weight:800; color:var(--navy);">${invCode}</div>
+            <div><strong>No. Resi / Booking:</strong> ${o.resi}</div>
+            <div style="color:var(--text-secondary); margin-top:2px;">${o.timestamp}</div>
+            <div style="margin-top:6px;"><span class="badge ${west ? 'badge-amber' : 'badge-sea'}">${west ? 'Arah Balik (Insentif 40%)' : 'Arah Pergi ke Timur'}</span></div>
+          </div>
+        </div>
+
+        <div class="invoice-meta-grid">
+          <div class="invoice-box-card">
+            <div style="font-size:11px; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:6px; letter-spacing:0.03em;">Ditagihkan Kepada (Pemesan &amp; Penanggung Jawab)</div>
+            <div style="font-size:13.5px; font-weight:800; color:var(--text-primary);">${o.shipper}</div>
+            <div style="margin-top:4px;"><strong>Penanggung Jawab:</strong> ${picName}</div>
+            <div><strong>Jabatan / Bagian:</strong> ${picRole}</div>
+            <div><strong>Kontak / Email PIC:</strong> ${picContact}</div>
+          </div>
+          <div class="invoice-box-card">
+            <div style="font-size:11px; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:6px; letter-spacing:0.03em;">Detail Pelayaran, Armada &amp; Status</div>
+            <div><strong>Rute:</strong> ${o.orig} (${PORTS[o.orig].name}) → ${o.dest} (${PORTS[o.dest].name})</div>
+            <div><strong>Koridor:</strong> ${o.routeLabel}</div>
+            <div><strong>Armada:</strong> ${o.vesselName} • ${fmt(o.speed, 1)} kn (${o.freq}x/mgg)</div>
+            <div><strong>Posisi Saat Ini:</strong> ${getOrderPortStatus(o)}</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Uraian Jasa Angkutan &amp; Spesifikasi Kargo</th>
+                <th class="text-center">Jarak &amp; Estimasi</th>
+                <th class="text-center">Volume</th>
+                <th class="text-right">Tarif / TEU</th>
+                <th class="text-right">Jumlah (Rp Juta)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Pengangkutan Kontainer Antarpulau (${o.orig} → ${o.dest})</strong><br>
+                  <span style="font-size:11.8px; color:var(--text-primary);">Kategori: <strong>${o.commodity}</strong> (20ft Laden)</span><br>
+                  <span style="font-size:11.4px; color:var(--text-secondary);">Urutan Singgah: ${o.stops.join(' → ')} · Jejak CO₂: ${fmtInt(o.userCo2Kg)} kg (${fmt(o.intensity, 3)} kg/TEU-km)</span>
+                </td>
+                <td class="text-center"><strong>${fmtInt(o.distNm)} nm</strong><br><span style="font-size:11.5px; color:var(--text-secondary);">Est. ${fmt(o.totalDays, 2)} hari</span></td>
+                <td class="text-center"><strong>${o.vol} TEU</strong></td>
+                <td class="text-right">Rp ${fmt(unitRate, 2)} jt</td>
+                <td class="text-right"><strong style="color:var(--navy);">Rp ${fmt(tariffVal, 2)} jt</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="invoice-total-box">
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--orange-dark);">TOTAL TAGIHAN TARIF INVOICE • ${invCode}</div>
+            <div style="font-size:11.6px; color:var(--text-secondary);">Atas Nama: <strong>${o.shipper}</strong> (u.p. <strong>${picName}</strong>) • Tarif resmi Tabel D.4 Balance-Sea</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:22px; font-weight:800; color:var(--navy);">Rp ${fmt(tariffVal, 2)} Juta</div>
+          </div>
+        </div>
+
+        <div class="invoice-footer-grid">
+          <div class="invoice-box-card" style="background:#FFF;">
+            <div style="font-size:11px; font-weight:800; color:var(--navy); text-transform:uppercase; margin-bottom:5px;">Catatan Pembayaran &amp; Ketentuan</div>
+            <div>• Referensi wajib cantumkan <strong>${o.resi}</strong> &amp; <strong>${invCode}</strong>.</div>
+            <div>• Angkutan terjadwal 100% laut koridor R1–R4 (${west ? 'insentif arah balik 40% diterapkan' : 'tarif arah pergi'}).</div>
+            <div>• Pemesan: <strong>${o.shipper}</strong>.</div>
+          </div>
+          <div style="text-align:center; padding:6px 10px;">
+            <div style="font-size:11.5px; color:var(--text-secondary);">Disetujui oleh Pemesan / PIC,</div>
+            <div style="font-size:12px; font-weight:700; color:var(--navy); margin-top:2px;">${o.shipper}</div>
+            <div class="sign-line">${picName}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${picRole}</div>
+          </div>
+          <div style="text-align:center; padding:6px 10px;">
+            <div style="font-size:11.5px; color:var(--text-secondary);">Diterbitkan oleh Operator,</div>
+            <div style="font-size:12px; font-weight:700; color:var(--navy); margin-top:2px;">Balance-Sea • KPNB</div>
+            <div class="sign-line">Divisi Operasi &amp; Billing KPNB</div>
+            <div style="font-size:11px; color:var(--text-muted);">Konsorsium Pelayaran Nusantara Bahari</div>
+          </div>
+        </div>
+
+        <div class="invoice-actions no-print">
+          <button type="button" class="btn-sm" style="padding:8px 14px;" onclick="playPriwing('tap'); closeInvoiceModal()">Tutup</button>
+          <button type="button" class="btn-primary" style="width:auto; padding:8px 18px; font-size:13px;" onclick="playPriwing('priwing'); exportInvoiceToPdf()">⬇️ Ekspor / Simpan PDF</button>
+        </div>
+      `;
+
+      document.body.classList.add('modal-invoice-open');
+      document.getElementById('invoiceModal').classList.add('open');
+    }
+
+    function closeInvoiceModal() {
+      document.body.classList.remove('modal-invoice-open');
+      document.body.classList.remove('printing-invoice');
+      document.getElementById('invoiceModal').classList.remove('open');
+    }
+
+    function exportInvoiceToPdf() {
+      document.body.classList.add('printing-invoice');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-invoice');
+      }, 400);
+    }
+
+    function setTariffFilter(f) {
+      tariffFilter = f;
+      document.querySelectorAll('[data-tfilter]').forEach(b => b.classList.toggle('active', b.dataset.tfilter === f));
+      renderTariffTable();
+    }
+
+    function renderTariffTable() {
+      const q = (document.getElementById('tariffSearch').value || '').trim().toLowerCase(), rows = [];
+      PORT_CODES.forEach(a => {
+        const destMap = TARIFF_D4[a] || {};
+        Object.keys(destMap).forEach(b => {
+          const west = isWestbound(a, b), has3TP = PORTS[a].is3TP || PORTS[b].is3TP;
+          if (tariffFilter === 'EAST' && west) return;
+          if (tariffFilter === 'WEST' && !west) return;
+          if (tariffFilter === '3TP' && !has3TP) return;
+          const str = `${a} ${PORTS[a].name} ${b} ${PORTS[b].name}`.toLowerCase();
+          if (q && !str.includes(q)) return;
+          rows.push(`<tr><td><strong>${a}</strong> — ${PORTS[a].name}${PORTS[a].is3TP ? ' <span class="badge badge-orange">3TP</span>' : ''}</td><td><strong>${b}</strong> — ${PORTS[b].name}${PORTS[b].is3TP ? ' <span class="badge badge-orange">3TP</span>' : ''}</td><td><span class="badge ${west ? 'badge-amber' : 'badge-sea'}">${west ? 'Arah Balik (Diskon 40%)' : 'Arah Pergi ke Timur'}</span></td><td class="text-right">${fmtInt(DIST_MATRIX[a][b])} nm</td><td class="text-right"><strong style="color:var(--navy);">Rp ${fmt(destMap[b], 2)} jt</strong></td><td class="text-center"><button type="button" class="btn-sm" onclick="playPriwing('priwing'); sendToBooking('${a}','${b}')">Pesan Rute</button></td></tr>`);
+        });
+      });
+      document.getElementById('tariffTableBody').innerHTML = rows.length ? rows.join('') : `<tr><td colspan="6" class="text-center" style="padding:20px; color:var(--text-secondary);">Tidak ada pasangan rute resmi yang sesuai.</td></tr>`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setBalanceSeaMode('about');
+      buildCorridorControls(); renderSystemDashboard(); renderSelectedRouteBanner('ALL'); inspectPort('BNR'); renderPortsTableD1();
+      initBookingForm(); renderOrdersTable(); renderTrackingDetail(selectedResi); renderTariffTable();
+    });
+  </script>
+</body>
+</html>
